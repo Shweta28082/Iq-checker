@@ -9,6 +9,7 @@ Security measures:
 """
 import hashlib
 import hmac
+import logging
 import secrets
 from datetime import timedelta
 
@@ -16,7 +17,10 @@ from django.conf import settings
 from django.utils import timezone
 
 from .models import PhoneOTP
+from .phone import mask_phone
 from .whatsapp import WhatsAppError, send_otp
+
+logger = logging.getLogger(__name__)
 
 
 class OTPError(Exception):
@@ -66,8 +70,9 @@ def request_otp(phone, purpose):
     )
     try:
         send_otp(phone, code)
-    except WhatsAppError:
+    except WhatsAppError as exc:
         otp.delete()
+        logger.error("WhatsApp OTP could not be sent to %s: %s", mask_phone(phone), exc)
         raise OTPError(
             "We couldn't send the WhatsApp message right now. "
             "Check the number and try again in a minute."
