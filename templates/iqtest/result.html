@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Your result{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card result-hero">
+    <p class="eyebrow">Your age-adjusted IQ</p>
+    <div class="iq-number">{{ attempt.iq_score }}</div>
+    <div class="badge">{{ attempt.category }}</div>
+    <p class="lead">{{ attempt.category_description }}</p>
+  </div>
+
+  <div class="stats stats-3">
+    <div class="card stat">
+      <span class="stat-label">Correct</span>
+      <span class="stat-value">{{ attempt.score }}/{{ attempt.total_questions }}</span>
+      <span class="stat-sub">{{ attempt.percentage }}%</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Age at test</span>
+      <span class="stat-value">{{ attempt.age_at_test }}</span>
+      <span class="stat-sub">{{ age_group_label }}</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Time taken</span>
+      <span class="stat-value">{{ attempt.time_taken_display }}</span>
+      <span class="stat-sub">{{ attempt.created_at|date:"d M Y, H:i" }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How your IQ was calculated</h2>
+    <p class="muted">
+      You answered {{ attempt.percentage }}% of the questions correctly. That result was compared
+      with the typical score for a {{ attempt.age_at_test }}-year-old and converted to the standard IQ
+      scale, where 100 is average and about two-thirds of people score between 85 and 115.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Answer review</h2>
+    <ol class="review">
+      {% for item in attempt.answers %}
+        <li class="{% if item.is_correct %}ok{% else %}bad{% endif %}">
+          <p class="review-q">{{ item.question }}</p>
+          <p>
+            Your answer: <strong>{{ item.your_answer|default:"Not answered" }}</strong>
+            {% if item.is_correct %}<span class="tag tag-ok">Correct</span>{% else %}<span class="tag tag-bad">Wrong</span>{% endif %}
+          </p>
+          {% if not item.is_correct %}<p class="muted">Correct answer: {{ item.correct_answer }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  <div class="actions-row">
+    <a class="btn btn-ghost" href="{% url 'dashboard' %}">Back to dashboard</a>
+    <a class="btn" href="{% url 'test_intro' %}">Try again</a>
+  </div>
+</div>
+{% endblock %}

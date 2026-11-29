@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}IQ Test{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="test-bar card">
+    <div>
+      <strong>{{ age_group_label }}</strong>
+      <span class="muted"> · <span id="answered">0</span>/{{ questions|length }} answered</span>
+    </div>
+    <div class="timer" id="timer" data-seconds="{{ time_limit_seconds }}">--:--</div>
+  </div>
+
+  <form method="post" id="testForm">
+    {% csrf_token %}
+    {% for q in questions %}
+      <fieldset class="card question">
+        <legend><span class="q-num">Q{{ forloop.counter }}</span> {{ q.text }}</legend>
+        <div class="options">
+          {% for idx, option in q.options %}
+            <label class="option">
+              <input type="radio" name="q_{{ q.id }}" value="{{ idx }}">
+              <span>{{ option }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <button type="submit" class="btn btn-large btn-block">Submit answers</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById("testForm");
+  const timerEl = document.getElementById("timer");
+  const answeredEl = document.getElementById("answered");
+  const total = {{ questions|length }};
+  let remaining = parseInt(timerEl.dataset.seconds, 10);
+  let autoSubmitting = false;
+
+  function countAnswered() {
+    return new Set([...form.querySelectorAll("input[type=radio]:checked")].map(i => i.name)).size;
+  }
+  form.addEventListener("change", () => { answeredEl.textContent = countAnswered(); });
+
+  function tick() {
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    timerEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
+    timerEl.classList.toggle("timer-low", remaining <= 60);
+    if (remaining <= 0) {
+      autoSubmitting = true;
+      form.submit();
+      return;
+    }
+    remaining -= 1;
+    setTimeout(tick, 1000);
+  }
+  tick();
+
+  form.addEventListener("submit", (e) => {
+    if (autoSubmitting) return;
+    const left = total - countAnswered();
+    if (left > 0 && !confirm(`You have ${left} unanswered question(s). Submit anyway?`)) {
+      e.preventDefault();
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Enter code{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Enter your code</h1>
+    <p class="muted">
+      We sent a 6-digit code to <strong>{{ masked_phone }}</strong> on WhatsApp.
+      It expires in {{ expiry_minutes }} minutes.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "accounts/_form_fields.html" %}
+      <button type="submit" class="btn btn-block">
+        {% if purpose == "signup" %}Verify &amp; create account{% else %}Verify &amp; log in{% endif %}
+      </button>
+    </form>
+
+    <div class="otp-footer">
+      <form method="post" action="{% url 'resend_otp' %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit" id="resendBtn" class="btn btn-ghost btn-small" data-wait="{{ resend_wait }}">Resend code</button>
+      </form>
+      <a href="{% if purpose == 'signup' %}{% url 'signup' %}{% else %}{% url 'login' %}{% endif %}">Use a different number</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Disable "Resend" until the cooldown is over
+  const btn = document.getElementById("resendBtn");
+  let wait = parseInt(btn.dataset.wait, 10) || 0;
+  function update() {
+    if (wait > 0) {
+      btn.disabled = true;
+      btn.textContent = `Resend code in ${wait}s`;
+      wait -= 1;
+      setTimeout(update, 1000);
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Resend code";
+    }
+  }
+  update();
+
+  // Keep only digits in the code box
+  const codeInput = document.querySelector(".otp-input");
+  if (codeInput) codeInput.addEventListener("input", () => {
+    codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 6);
+  });
+</script>
+{% endblock %}

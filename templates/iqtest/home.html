@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Age-adjusted IQ test</p>
+  <h1>How sharp is your mind <span class="accent">for your age?</span></h1>
+  <p class="lead">
+    Answer 12 reasoning questions picked for your age group. Your score is compared with
+    what's typical for people your age, so a 9-year-old and a 40-year-old are judged fairly.
+  </p>
+  <div class="hero-actions">
+    {% if user.is_authenticated %}
+      <a class="btn btn-large" href="{% url 'test_intro' %}">Take the test</a>
+      <a class="btn btn-ghost btn-large" href="{% url 'dashboard' %}">My dashboard</a>
+    {% else %}
+      <a class="btn btn-large" href="{% url 'signup' %}">Create free account</a>
+      <a class="btn btn-ghost btn-large" href="{% url 'login' %}">I already have one</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="features">
+  <div class="card feature">
+    <h3>Questions for your age</h3>
+    <p>Separate question sets for children (6–12), teens (13–17) and adults (18+).</p>
+  </div>
+  <div class="card feature">
+    <h3>Fair, age-based scoring</h3>
+    <p>Your raw score is converted to the standard IQ scale (mean 100) using norms for your exact age.</p>
+  </div>
+  <div class="card feature">
+    <h3>Private dashboard</h3>
+    <p>Results are shown only after you log in. Track every attempt and your progress over time.</p>
+  </div>
+</section>
+{% endblock %}

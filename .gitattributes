@@ -1,0 +1,2 @@
+# Keep Unix line endings for shell scripts so build.sh works on Render even when pushed from Windows
+*.sh text eol=lf

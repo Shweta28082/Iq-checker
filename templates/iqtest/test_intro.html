@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Before you start{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <p class="eyebrow">Ready?</p>
+    <h1>Your IQ test</h1>
+    <ul class="info-list">
+      <li><span>Your age</span><strong>{{ profile.age }} years</strong></li>
+      <li><span>Question set</span><strong>{{ age_group_label }}</strong></li>
+      <li><span>Questions</span><strong>{{ question_count }}</strong></li>
+      <li><span>Time limit</span><strong>{{ time_limit }} minutes</strong></li>
+    </ul>
+    <h3>Rules</h3>
+    <ul class="rules">
+      <li>Pick one answer for each question. Unanswered questions count as wrong.</li>
+      <li>The test submits automatically when time runs out.</li>
+      <li>Your score is compared with what's typical for age {{ profile.age }}.</li>
+      <li>Work alone, without a calculator or search — otherwise the result means nothing!</li>
+    </ul>
+    <a class="btn btn-large btn-block" href="{% url 'take_test' %}">Start test</a>
+  </div>
+</div>
+{% endblock %}

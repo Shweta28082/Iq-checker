@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Your dashboard</p>
+    <h1>Hi, {{ user.first_name|default:user.username }} 👋</h1>
+    <p class="muted">Age {{ profile.age }} · {{ age_group_label }}</p>
+  </div>
+  <a class="btn" href="{% url 'test_intro' %}">{% if stats.count %}Take test again{% else %}Take your first test{% endif %}</a>
+</div>
+
+<div class="stats">
+  <div class="card stat">
+    <span class="stat-label">Latest IQ</span>
+    <span class="stat-value">{{ latest.iq_score|default:"—" }}</span>
+    <span class="stat-sub">{% if latest %}{{ latest.category }}{% else %}No tests yet{% endif %}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Best IQ</span>
+    <span class="stat-value">{{ stats.best|default:"—" }}</span>
+    <span class="stat-sub">Highest so far</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Average IQ</span>
+    <span class="stat-value">{% if stats.average %}{{ stats.average|floatformat:0 }}{% else %}—{% endif %}</span>
+    <span class="stat-sub">Across all attempts</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Tests taken</span>
+    <span class="stat-value">{{ stats.count }}</span>
+    <span class="stat-sub">Total attempts</span>
+  </div>
+</div>
+
+{% if attempts %}
+  <div class="card">
+    <h2>IQ over time</h2>
+    <div class="chart-box"><canvas id="iqChart" aria-label="IQ score over your recent attempts"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h2>Test history</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Date</th><th>IQ</th><th>Category</th><th>Score</th><th>Age</th><th>Time</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for a in attempts %}
+          <tr>
+            <td>{{ a.created_at|date:"d M Y, H:i" }}</td>
+            <td><strong>{{ a.iq_score }}</strong></td>
+            <td>{{ a.category }}</td>
+            <td>{{ a.score }}/{{ a.total_questions }}</td>
+            <td>{{ a.age_at_test }}</td>
+            <td>{{ a.time_taken_display }}</td>
+            <td class="row-actions">
+              <a href="{% url 'result' a.pk %}">View</a>
+              <form method="post" action="{% url 'delete_attempt' a.pk %}" class="inline-form"
+                    onsubmit="return confirm('Delete this attempt?');">
+                {% csrf_token %}
+                <button type="submit" class="link-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card empty">
+    <h2>No results yet</h2>
+    <p class="muted">Take your first test — your IQ, category and progress will appear here.</p>
+    <a class="btn" href="{% url 'test_intro' %}">Start the test</a>
+  </div>
+{% endif %}
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+{% if attempts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const data = JSON.parse(document.getElementById("chart-data").textContent);
+  new Chart(document.getElementById("iqChart"), {
+    type: "line",
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: "IQ",
+        data: data.iq,
+        borderColor: "#4f46e5",
+        backgroundColor: "rgba(79,70,229,0.12)",
+        fill: true,
+        tension: 0.3,
+        pointRadius: 5,
+        pointBackgroundColor: "#4f46e5",
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { suggestedMin: 70, suggestedMax: 140 } },
+    },
+  });
+</script>
+{% endif %}
+{% endblock %}

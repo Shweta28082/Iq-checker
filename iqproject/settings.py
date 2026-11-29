@@ -1,0 +1,169 @@
+"""Django settings for the IQ Checker project.
+
+Works locally out of the box (SQLite, DEBUG on) and in production on Render
+(PostgreSQL via DATABASE_URL, DEBUG off, static files served by WhiteNoise).
+"""
+import os
+from pathlib import Path
+
+import dj_database_url
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Render sets the RENDER environment variable on every service.
+ON_RENDER = "RENDER" in os.environ
+
+# On Render, SECRET_KEY is generated automatically (see render.yaml).
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-local-dev-key-only-9f8a7b6c5d4e3f2a1b0c",
+)
+DEBUG = os.environ.get("DEBUG", "False" if ON_RENDER else "True") == "True"
+
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+CSRF_TRUSTED_ORIGINS = []
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
+# Optional: comma-separated custom domains, e.g. "iq.example.com,www.iq.example.com"
+for host in filter(None, os.environ.get("EXTRA_ALLOWED_HOSTS", "").split(",")):
+    ALLOWED_HOSTS.append(host.strip())
+    CSRF_TRUSTED_ORIGINS.append(f"https://{host.strip()}")
+
+if not DEBUG:
+    # Render terminates HTTPS at its proxy
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    # Project apps
+    "accounts",
+    "iqtest",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "iqproject.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "iqproject.wsgi.application"
+
+# Uses DATABASE_URL (PostgreSQL on Render); falls back to local SQLite.
+DATABASES = {
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "Asia/Kolkata"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"  # filled by `collectstatic` during the build
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        )
+    },
+}
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Authentication redirects
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "home"
+
+# IQ test settings
+IQ_TEST_TIME_LIMIT_MINUTES = 15
+
+# ---------------------------------------------------------------- WhatsApp OTP login
+# Numbers typed without a country code get this one (91 = India).
+DEFAULT_COUNTRY_CODE = os.environ.get("DEFAULT_COUNTRY_CODE", "91")
+
+# "console" (prints code in server log), "twilio" or "meta". See accounts/whatsapp.py
+WHATSAPP_PROVIDER = os.environ.get("WHATSAPP_PROVIDER", "console").strip().lower()
+
+# Twilio — https://console.twilio.com
+TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
+TWILIO_WHATSAPP_FROM = os.environ.get("TWILIO_WHATSAPP_FROM", "+14155238886")  # Twilio Sandbox number
+TWILIO_CONTENT_SID = os.environ.get("TWILIO_CONTENT_SID", "")  # optional approved template (HX...)
+
+# Meta WhatsApp Cloud API — https://developers.facebook.com
+META_WHATSAPP_TOKEN = os.environ.get("META_WHATSAPP_TOKEN", "")
+META_PHONE_NUMBER_ID = os.environ.get("META_PHONE_NUMBER_ID", "")
+META_TEMPLATE_NAME = os.environ.get("META_TEMPLATE_NAME", "")
+META_TEMPLATE_LANGUAGE = os.environ.get("META_TEMPLATE_LANGUAGE", "en_US")
+META_TEMPLATE_HAS_BUTTON = os.environ.get("META_TEMPLATE_HAS_BUTTON", "True") == "True"
+META_GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v25.0")
+
+OTP_LENGTH = 6
+OTP_EXPIRY_SECONDS = 5 * 60
+OTP_MAX_ATTEMPTS = 5
+OTP_RESEND_COOLDOWN_SECONDS = 60
+OTP_MAX_PER_HOUR = 5
+
+# Shows the OTP on screen. Handy for local testing or a classroom demo,
+# but anyone could log in as anyone — NEVER leave this on for real users.
+OTP_DEMO_MODE = os.environ.get(
+    "OTP_DEMO_MODE", "True" if (DEBUG and WHATSAPP_PROVIDER == "console") else "False"
+) == "True"
+
+# Print app logs (including console-mode OTPs) to the terminal / Render Logs
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"accounts": {"handlers": ["console"], "level": "INFO"}},
+}
