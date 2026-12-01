@@ -10,4 +10,5 @@ urlpatterns = [
     path("verify/resend/", views.resend_otp, name="resend_otp"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", views.profile, name="profile"),
+    path("profile/add/<str:kind>/", views.add_contact, name="add_contact"),
 ]

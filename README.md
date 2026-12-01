@@ -3,9 +3,10 @@
 An age-adjusted IQ test web app with sign-up, login, private results and a personal dashboard for each user.
 
 ## Features
-- **WhatsApp OTP login (no passwords)** – sign up with name, WhatsApp number and date of birth;
-  log in by entering your number and the 6-digit code sent to WhatsApp. Codes are hashed, expire
-  after 5 minutes, allow 5 wrong tries, and are rate-limited (60 s resend, 5 per hour).
+- **Passwordless login by WhatsApp OR email** – sign up and log in with a 6-digit code sent to
+  your WhatsApp or your email (tabs on the login/sign-up pages). Users can add and verify the other
+  one on their Profile page, then log in with either. Codes are hashed, expire after 5 minutes,
+  allow 5 wrong tries, and are rate-limited (60 s resend, 5 per hour).
 - **Age-based questions** – separate question sets for Children (6–12), Teens (13–17) and Adults (18+).
 - **Age-adjusted IQ** – your score is compared with what's typical for your exact age and converted
   to the standard IQ scale (mean 100, SD 15). See `iqtest/scoring.py`.
@@ -84,6 +85,38 @@ Choose a provider with the `WHATSAPP_PROVIDER` environment variable (on Render: 
    META_TEMPLATE_LANGUAGE=en_US
    ```
 
+## Email OTP setup
+
+Choose with the `EMAIL_PROVIDER` environment variable. Default `console` prints the code in the logs.
+
+> Render's **free** plan blocks normal email sending (SMTP ports 25/465/587), so on Render use
+> **Brevo**, which sends through a web API instead.
+
+### Brevo (free, 300 emails/day, works on Render free)
+1. Sign up at https://www.brevo.com (free plan).
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: enter your name and the email you
+   want codes to come from (e.g. your Gmail). Click the link Brevo emails you to verify it.
+3. **SMTP & API → API Keys → Generate a new API key**. Copy it (starts with `xkeysib-`).
+4. In Render → Environment set:
+   ```
+   EMAIL_PROVIDER=brevo
+   BREVO_API_KEY=xkeysib-...
+   EMAIL_FROM=the-sender-email-you-verified@gmail.com
+   EMAIL_FROM_NAME=IQ Checker
+   ```
+Tip: codes sent from a Gmail address through Brevo may land in **Spam** at first. Verifying your
+own domain in Brevo fixes that.
+
+### SMTP (local or paid hosting only)
+```
+EMAIL_PROVIDER=smtp
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=you@gmail.com
+EMAIL_HOST_PASSWORD=<Gmail App Password>
+EMAIL_FROM=you@gmail.com
+```
+
 ### Demo mode
 `OTP_DEMO_MODE=True` shows the code on screen instead of needing WhatsApp. It's on automatically for
 local development. **Never enable it for real users** — anyone could log in with anyone's number.
@@ -130,8 +163,9 @@ Every `git push` to `main` redeploys automatically.
 iq_checker/
 ├── manage.py
 ├── iqproject/            # settings & root URLs
-├── accounts/             # WhatsApp OTP sign-up/login, profile (phone, date of birth)
+├── accounts/             # OTP sign-up/login by WhatsApp or email, profile
 │   ├── whatsapp.py       # Twilio / Meta / console senders
+│   ├── emailer.py        # Brevo / SMTP / console email senders
 │   └── otp.py            # code generation, expiry, attempts, rate limits
 ├── iqtest/
 │   ├── questions.py      # question bank per age group  ← edit/add questions here

@@ -154,11 +154,25 @@ OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_COOLDOWN_SECONDS = 60
 OTP_MAX_PER_HOUR = 5
 
+# ---------------------------------------------------------------- Email OTP login
+# "console" (prints code in server log), "brevo" (HTTP API, works on Render free)
+# or "smtp" (blocked on Render's free plan). See accounts/emailer.py
+EMAIL_PROVIDER = os.environ.get("EMAIL_PROVIDER", "console").strip().lower()
+EMAIL_FROM = os.environ.get("EMAIL_FROM", "")            # must be a verified sender in Brevo
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "IQ Checker")
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+# SMTP (only used when EMAIL_PROVIDER=smtp)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+
 # Shows the OTP on screen. Handy for local testing or a classroom demo,
 # but anyone could log in as anyone — NEVER leave this on for real users.
-OTP_DEMO_MODE = os.environ.get(
-    "OTP_DEMO_MODE", "True" if (DEBUG and WHATSAPP_PROVIDER == "console") else "False"
-) == "True"
+OTP_DEMO_MODE = os.environ.get("OTP_DEMO_MODE", "True" if DEBUG else "False") == "True"
 
 # Print app logs (including console-mode OTPs) to the terminal / Render Logs
 LOGGING = {

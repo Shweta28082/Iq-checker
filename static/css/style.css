@@ -164,6 +164,21 @@ h3 { font-size: 1rem; font-weight: 700; margin-top: 1.25rem; }
 .btn-ghost:disabled:hover { background: transparent; }
 .alert-warning { background: #fff7e6; border-color: #f7d9a0; color: #8a5300; }
 
+/* ---------- WhatsApp / Email tabs ---------- */
+.method-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: .3rem; margin-bottom: 1.1rem; }
+.method-tab { position: relative; cursor: pointer; }
+.method-tab input { position: absolute; opacity: 0; pointer-events: none; }
+.method-tab span { display: block; text-align: center; padding: .55rem; border-radius: 9px; font-weight: 600; color: var(--muted); }
+.method-tab input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.method-tab input:focus-visible + span { outline: 2px solid var(--primary); }
+
+/* ---------- Profile ---------- */
+.profile-col { width: 100%; max-width: 460px; }
+.contact-row { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border); margin-top: 1rem; }
+.contact-label { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.contact-form { display: flex; gap: .5rem; margin-top: .6rem; }
+.contact-form .input { flex: 1; min-width: 0; }
+
 @media (max-width: 600px) {
   h1 { font-size: 1.6rem; }
   .test-bar { top: 0; }

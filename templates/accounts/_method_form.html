@@ -1,0 +1,49 @@
+{% comment %}
+Renders a form that has a WhatsApp/Email "method" choice as tabs.
+Only the field for the selected tab is shown; JS switches between them.
+Without JS, both fields stay visible and the radio buttons still work.
+{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="alert alert-error">{{ form.non_field_errors|join:" " }}</div>
+{% endif %}
+
+<div class="method-tabs" role="radiogroup" aria-label="{{ form.method.label }}">
+  {% for radio in form.method %}
+    <label class="method-tab">
+      {{ radio.tag }}
+      <span>{% if radio.data.value == "whatsapp" %}💬 {% else %}✉️ {% endif %}{{ radio.choice_label }}</span>
+    </label>
+  {% endfor %}
+</div>
+
+{% for field in form %}
+  {% if field.name != "method" %}
+    <div class="field{% if field.errors %} has-error{% endif %}"
+         {% if field.name == "phone" %}data-method="whatsapp"{% elif field.name == "email" %}data-method="email"{% endif %}>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+<script>
+  (function () {
+    const form = document.currentScript.closest("form");
+    function update() {
+      const submit = form.querySelector("[data-submit]");
+      const checked = form.querySelector("input[name=method]:checked");
+      const method = checked ? checked.value : "whatsapp";
+      form.querySelectorAll("[data-method]").forEach(el => {
+        el.hidden = el.dataset.method !== method;
+      });
+      if (submit) {
+        submit.textContent = method === "email" ? "Send code by email" : "Send code on WhatsApp";
+        submit.classList.toggle("btn-wa", method === "whatsapp");
+      }
+    }
+    form.addEventListener("change", e => { if (e.target.name === "method") update(); });
+    document.addEventListener("DOMContentLoaded", update);
+  })();
+</script>

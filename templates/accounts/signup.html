@@ -4,11 +4,11 @@
 <div class="auth-wrap">
   <div class="card auth-card">
     <h1>Create your account</h1>
-    <p class="muted">We'll verify your WhatsApp number with a one-time code. Your date of birth lets us compare your score with people your age.</p>
+    <p class="muted">We'll verify your WhatsApp number or email with a one-time code. Your date of birth lets us compare your score with people your age.</p>
     <form method="post" novalidate>
       {% csrf_token %}
-      {% include "accounts/_form_fields.html" %}
-      <button type="submit" class="btn btn-block btn-wa">Send code on WhatsApp</button>
+      {% include "accounts/_method_form.html" %}
+      <button type="submit" class="btn btn-block btn-wa" data-submit>Send code</button>
     </form>
     <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
   </div>

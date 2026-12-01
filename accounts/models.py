@@ -19,6 +19,9 @@ class Profile(models.Model):
     # WhatsApp number in E.164 format, e.g. +919876543210. Used to log in with OTP.
     # Nullable only so admin accounts created with `createsuperuser` can exist without one.
     phone = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    # True once the user has proved they own user.email with a code. Only verified
+    # emails can be used to log in.
+    email_verified = models.BooleanField(default=False)
     date_of_birth = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -31,11 +34,14 @@ class Profile(models.Model):
 
 
 class PhoneOTP(models.Model):
-    """A one-time code sent over WhatsApp. Only a hash of the code is stored."""
+    """A one-time code sent by WhatsApp or email. Only a hash of the code is stored."""
 
-    PURPOSE_CHOICES = [("signup", "Sign up"), ("login", "Log in")]
+    PURPOSE_CHOICES = [("signup", "Sign up"), ("login", "Log in"), ("link", "Add to account")]
+    CHANNEL_CHOICES = [("whatsapp", "WhatsApp"), ("email", "Email")]
 
-    phone = models.CharField(max_length=20, db_index=True)
+    # Phone number (+919876543210) or lower-case email address
+    target = models.CharField(max_length=254, db_index=True)
+    channel = models.CharField(max_length=10, choices=CHANNEL_CHOICES, default="whatsapp")
     purpose = models.CharField(max_length=10, choices=PURPOSE_CHOICES)
     code_hash = models.CharField(max_length=64)
     attempts = models.PositiveSmallIntegerField(default=0)
@@ -45,10 +51,10 @@ class PhoneOTP(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "phone OTP"
+        verbose_name = "OTP code"
 
     def __str__(self):
-        return f"{self.phone} · {self.purpose} · {self.created_at:%d %b %H:%M}"
+        return f"{self.target} · {self.channel} · {self.purpose} · {self.created_at:%d %b %H:%M}"
 
 
 def get_profile(user):

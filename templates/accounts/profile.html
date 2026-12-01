@@ -2,16 +2,52 @@
 {% block title %}Profile{% endblock %}
 {% block content %}
 <div class="auth-wrap">
-  <div class="card auth-card">
-    <h1>Your profile</h1>
-    <p class="muted">
-      WhatsApp: <strong>{{ profile.phone|default:"not set" }}</strong>{% if profile %} · age {{ profile.age }}{% endif %}
-    </p>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% include "accounts/_form_fields.html" %}
-      <button type="submit" class="btn btn-block">Save changes</button>
-    </form>
+  <div class="profile-col">
+    <div class="card">
+      <h1>Your profile</h1>
+      <p class="muted">{% if profile %}Age {{ profile.age }}{% else %}Add your date of birth to take the test.{% endif %}</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "accounts/_form_fields.html" %}
+        <button type="submit" class="btn btn-block">Save changes</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Ways to log in</h2>
+      <p class="muted">Verify both to log in with either one.</p>
+
+      <div class="contact-row">
+        <div>
+          <div class="contact-label">💬 WhatsApp</div>
+          <div>{{ profile.phone|default:"Not added" }}
+            {% if profile.phone %}<span class="tag tag-ok">Verified</span>{% endif %}</div>
+        </div>
+      </div>
+      {% if profile %}
+      <form method="post" action="{% url 'add_contact' 'phone' %}" class="contact-form" novalidate>
+        {% csrf_token %}
+        {{ phone_form.phone }}
+        <button type="submit" class="btn btn-ghost btn-small">{% if profile.phone %}Change{% else %}Add{% endif %} &amp; verify</button>
+      </form>
+      {% endif %}
+
+      <div class="contact-row">
+        <div>
+          <div class="contact-label">✉️ Email</div>
+          <div>{{ user.email|default:"Not added" }}
+            {% if email_verified %}<span class="tag tag-ok">Verified</span>
+            {% elif user.email %}<span class="tag tag-bad">Not verified</span>{% endif %}</div>
+        </div>
+      </div>
+      {% if profile %}
+      <form method="post" action="{% url 'add_contact' 'email' %}" class="contact-form" novalidate>
+        {% csrf_token %}
+        {{ email_form.email }}
+        <button type="submit" class="btn btn-ghost btn-small">{% if email_verified %}Change{% else %}Add{% endif %} &amp; verify</button>
+      </form>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% endblock %}

@@ -41,3 +41,16 @@ def mask_phone(phone):
     if not phone or len(phone) < 8:
         return phone or ""
     return phone[:3] + "•" * (len(phone) - 7) + phone[-4:]
+
+
+def mask_email(email):
+    """'shweta.y@gmail.com' -> 'sh••••••@gmail.com'"""
+    if not email or "@" not in email:
+        return email or ""
+    local, domain = email.split("@", 1)
+    visible = local[:2] if len(local) > 2 else local[:1]
+    return visible + "•" * max(1, len(local) - len(visible)) + "@" + domain
+
+
+def mask_target(target):
+    return mask_email(target) if "@" in (target or "") else mask_phone(target)

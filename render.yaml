@@ -28,6 +28,9 @@ services:
       # provider's keys in Render → Environment (see README).
       - key: WHATSAPP_PROVIDER
         value: console
+      # Email OTP — change "console" to "brevo" and add BREVO_API_KEY + EMAIL_FROM (see README).
+      - key: EMAIL_PROVIDER
+        value: console
       - key: DEFAULT_COUNTRY_CODE
         value: "91"
       # "True" shows the OTP on screen (demo only, insecure). Keep "False" for real users.

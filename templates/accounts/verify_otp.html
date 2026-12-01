@@ -5,15 +5,16 @@
   <div class="card auth-card">
     <h1>Enter your code</h1>
     <p class="muted">
-      We sent a 6-digit code to <strong>{{ masked_phone }}</strong> on WhatsApp.
+      We sent a 6-digit code {{ channel_words }} to <strong>{{ masked_target }}</strong>.
       It expires in {{ expiry_minutes }} minutes.
+      {% if channel == "email" %}Check your spam folder if you don't see it.{% endif %}
     </p>
 
     <form method="post" novalidate>
       {% csrf_token %}
       {% include "accounts/_form_fields.html" %}
       <button type="submit" class="btn btn-block">
-        {% if purpose == "signup" %}Verify &amp; create account{% else %}Verify &amp; log in{% endif %}
+        {% if purpose == "signup" %}Verify &amp; create account{% elif purpose == "link" %}Verify &amp; save{% else %}Verify &amp; log in{% endif %}
       </button>
     </form>
 
@@ -22,7 +23,7 @@
         {% csrf_token %}
         <button type="submit" id="resendBtn" class="btn btn-ghost btn-small" data-wait="{{ resend_wait }}">Resend code</button>
       </form>
-      <a href="{% if purpose == 'signup' %}{% url 'signup' %}{% else %}{% url 'login' %}{% endif %}">Use a different number</a>
+      <a href="{% url back_url %}">{% if purpose == "link" %}Cancel{% else %}Use a different number or email{% endif %}</a>
     </div>
   </div>
 </div>
