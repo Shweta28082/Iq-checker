@@ -1,11 +1,11 @@
 from django.conf import settings
 from django.db import models
 
-from .scoring import AGE_GROUP_LABELS, iq_category
+from .scoring import ALL_GROUP_LABELS, iq_category
 
 
 class TestAttempt(models.Model):
-    AGE_GROUP_CHOICES = list(AGE_GROUP_LABELS.items())
+    AGE_GROUP_CHOICES = list(ALL_GROUP_LABELS.items())
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="attempts"

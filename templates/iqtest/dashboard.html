@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Your dashboard</p>
     <h1>Hi, {{ user.first_name|default:user.username }} 👋</h1>
-    <p class="muted">Age {{ profile.age }} · {{ age_group_label }}</p>
+    <p class="muted">{% if latest %}Last test: age {{ latest.age_at_test }} · {{ latest_group_label }}{% else %}You'll enter your age when you start a test.{% endif %}</p>
   </div>
   <a class="btn" href="{% url 'test_intro' %}">{% if stats.count %}Take test again{% else %}Take your first test{% endif %}</a>
 </div>

@@ -22,15 +22,17 @@ class Profile(models.Model):
     # True once the user has proved they own user.email with a code. Only verified
     # emails can be used to log in.
     email_verified = models.BooleanField(default=False)
-    date_of_birth = models.DateField()
+    # No longer asked: users now enter their age before each test.
+    # Kept (optional) so data from earlier versions isn't lost.
+    date_of_birth = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.user.first_name or self.user.username} ({self.phone or 'no phone'})"
+        return f"{self.user.first_name or self.user.username} ({self.phone or self.user.email or 'no contact'})"
 
     @property
     def age(self):
-        return calculate_age(self.date_of_birth)
+        return calculate_age(self.date_of_birth) if self.date_of_birth else None
 
 
 class PhoneOTP(models.Model):

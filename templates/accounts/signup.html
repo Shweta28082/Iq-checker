@@ -4,7 +4,7 @@
 <div class="auth-wrap">
   <div class="card auth-card">
     <h1>Create your account</h1>
-    <p class="muted">We'll verify your WhatsApp number or email with a one-time code. Your date of birth lets us compare your score with people your age.</p>
+    <p class="muted">We'll verify your WhatsApp number or email with a one-time code.</p>
     <form method="post" novalidate>
       {% csrf_token %}
       {% include "accounts/_method_form.html" %}

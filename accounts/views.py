@@ -1,12 +1,11 @@
 """
 Passwordless authentication with one-time codes sent by WhatsApp OR email.
 
-Sign up : name + (WhatsApp number or email) + date of birth → code → verify → account created
+Sign up : name + (WhatsApp number or email)                → code → verify → account created
 Log in  : WhatsApp number or email                         → code → verify → logged in
 Profile : add / change WhatsApp number or email             → code → verify → saved
 """
 import secrets
-from datetime import date
 
 from django.conf import settings
 from django.contrib import messages
@@ -20,7 +19,7 @@ from django.views.decorators.http import require_POST
 
 from . import otp as otp_service
 from .forms import AddEmailForm, AddPhoneForm, LoginForm, OTPForm, ProfileForm, SignUpForm
-from .models import Profile, get_profile
+from .models import Profile
 from .phone import mask_target
 
 User = get_user_model()
@@ -74,10 +73,7 @@ def signup(request):
     form = SignUpForm(request.POST or None, initial={"method": request.GET.get("method", "whatsapp")})
     if request.method == "POST" and form.is_valid():
         channel, target = form.target()
-        signup_data = {
-            "first_name": form.cleaned_data["first_name"],
-            "date_of_birth": form.cleaned_data["date_of_birth"].isoformat(),
-        }
+        signup_data = {"first_name": form.cleaned_data["first_name"]}
         try:
             _start_flow(request, target, channel, "signup", signup=signup_data)
         except otp_service.OTPError as exc:
@@ -209,7 +205,6 @@ def _finish(request, flow):
                     user=user,
                     phone=target if channel == "whatsapp" else None,
                     email_verified=channel == "email",
-                    date_of_birth=date.fromisoformat(data["date_of_birth"]),
                 )
         except IntegrityError:
             messages.error(request, "This account already exists. Please log in.")
@@ -236,10 +231,7 @@ def _finish(request, flow):
 
 def _finish_link(request, target, channel):
     user = request.user
-    prof = get_profile(user)
-    if prof is None:
-        messages.error(request, "Please add your date of birth first.")
-        return redirect("profile")
+    prof, _created = Profile.objects.get_or_create(user=user)
     try:
         with transaction.atomic():
             if channel == "email":
@@ -265,27 +257,17 @@ def _finish_link(request, target, channel):
 @login_required
 def profile(request):
     user = request.user
-    prof = get_profile(user)
+    prof, _created = Profile.objects.get_or_create(user=user)
 
     if request.method == "POST":
         form = ProfileForm(request.POST)
         if form.is_valid():
             user.first_name = form.cleaned_data["first_name"]
             user.save(update_fields=["first_name"])
-            if prof is None:
-                Profile.objects.create(user=user, date_of_birth=form.cleaned_data["date_of_birth"])
-            else:
-                prof.date_of_birth = form.cleaned_data["date_of_birth"]
-                prof.save(update_fields=["date_of_birth"])
             messages.success(request, "Profile updated.")
-            return redirect("dashboard")
+            return redirect("profile")
     else:
-        form = ProfileForm(
-            initial={
-                "first_name": user.first_name,
-                "date_of_birth": prof.date_of_birth if prof else None,
-            }
-        )
+        form = ProfileForm(initial={"first_name": user.first_name})
     return render(
         request,
         "accounts/profile.html",

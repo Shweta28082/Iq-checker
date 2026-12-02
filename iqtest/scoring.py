@@ -2,51 +2,88 @@
 Age-adjusted IQ scoring.
 
 How it works:
-1. Each age group gets its own set of questions (see questions.py).
-2. For each age we define an *expected* score (mean) and spread (standard deviation)
-   as a fraction of questions answered correctly. Younger children are expected to
-   score lower than older children, and so on.
+1. The user enters their age before starting. Their age falls into one of five
+   AGE_BANDS, and each band has a target difficulty. The test picks the 12
+   questions closest to that difficulty (see questions.py).
+2. For each age we define an *expected* score (mean) and spread (standard
+   deviation) as a fraction of questions answered correctly.
 3. Your raw score is compared with the expectation for YOUR age:
        z  = (your_fraction - expected_mean) / expected_sd
        IQ = 100 + 15 * z           (the standard IQ scale: mean 100, SD 15)
 
-So the same raw score gives a HIGHER IQ to a younger person than to an older one.
+So harder questions are given to older people, and within a band a younger
+person needs fewer correct answers for the same IQ.
 NOTE: the norms below are illustrative, not from a standardised population sample.
 """
 
-AGE_GROUP_LABELS = {
+MIN_AGE, MAX_AGE = 6, 100
+
+# key, label, lowest age, highest age, target difficulty (1 = very easy … 5 = very hard)
+AGE_BANDS = [
+    ("6-8", "Ages 6–8", 6, 8, 1.0),
+    ("9-12", "Ages 9–12", 9, 12, 1.9),
+    ("13-15", "Ages 13–15", 13, 15, 2.7),
+    ("16-17", "Ages 16–17", 16, 17, 3.6),
+    ("18+", "Ages 18+", 18, MAX_AGE, 4.3),
+]
+DIFFICULTY_NAMES = {1: "Very easy", 2: "Easy", 3: "Medium", 4: "Hard", 5: "Very hard"}
+# How each band's question set is described to the user
+BAND_DIFFICULTY = {"6-8": "Very easy", "9-12": "Easy", "13-15": "Medium", "16-17": "Hard", "18+": "Very hard"}
+
+AGE_GROUP_LABELS = {key: label for key, label, *_ in AGE_BANDS}
+# Groups used by earlier versions of the app, kept so old results still display
+LEGACY_GROUP_LABELS = {
     "child": "Child (6–12 years)",
     "teen": "Teen (13–17 years)",
     "adult": "Adult (18+ years)",
 }
+ALL_GROUP_LABELS = {**AGE_GROUP_LABELS, **LEGACY_GROUP_LABELS}
 
 IQ_MIN, IQ_MAX = 55, 160
 
 
+def band_for(age):
+    """Return the band tuple (key, label, lo, hi, target_level) for an age."""
+    for band in AGE_BANDS:
+        if band[2] <= age <= band[3]:
+            return band
+    return AGE_BANDS[0] if age < MIN_AGE else AGE_BANDS[-1]
+
+
 def age_group_for(age):
-    if age <= 12:
-        return "child"
-    if age <= 17:
-        return "teen"
-    return "adult"
+    return band_for(age)[0]
+
+
+def target_level_for(age):
+    return band_for(age)[4]
+
+
+def difficulty_name(level):
+    return DIFFICULTY_NAMES[max(1, min(5, round(level)))]
 
 
 def _interpolate(age, age_lo, age_hi, val_lo, val_hi):
+    if age_hi == age_lo:
+        return val_lo
     age = max(age_lo, min(age, age_hi))
     return val_lo + (val_hi - val_lo) * (age - age_lo) / (age_hi - age_lo)
 
 
 def expected_performance(age):
-    """Return (mean_fraction_correct, sd_fraction) expected for a given age."""
-    if age <= 12:            # children improve quickly year by year
-        return _interpolate(age, 6, 12, 0.40, 0.70), 0.18
-    if age <= 17:            # teens
-        return _interpolate(age, 13, 17, 0.55, 0.67), 0.18
-    if age < 60:             # adults
-        return 0.62, 0.19
-    if age < 70:             # older adults: norms adjusted, as real IQ tests do
-        return 0.58, 0.19
-    return 0.54, 0.19
+    """
+    Return (mean_fraction_correct, sd_fraction) expected for a given age.
+
+    Questions are matched to each band, so the expected score restarts at each band
+    and rises with age inside it (an older child in the band is expected to do better).
+    """
+    key, _label, lo, hi, _target = band_for(age)
+    if key == "18+":
+        if age < 60:
+            return 0.62, 0.19
+        if age < 70:             # older adults: norms adjusted, as real IQ tests do
+            return 0.58, 0.19
+        return 0.54, 0.19
+    return _interpolate(age, lo, hi, 0.50, 0.66), 0.18
 
 
 def calculate_iq(correct, total, age):

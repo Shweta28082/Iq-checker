@@ -5,7 +5,7 @@ from .models import PhoneOTP, Profile
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "phone", "email", "email_verified", "date_of_birth", "age", "created_at")
+    list_display = ("user", "phone", "email", "email_verified", "created_at")
     list_filter = ("email_verified",)
     search_fields = ("user__username", "user__first_name", "user__email", "phone")
 

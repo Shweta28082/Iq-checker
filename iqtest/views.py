@@ -6,21 +6,20 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Max
 from django.shortcuts import get_object_or_404, redirect, render
 
-from accounts.models import get_profile
-
+from .forms import AgeForm
 from .models import TestAttempt
-from .questions import get_questions
-from .scoring import AGE_GROUP_LABELS, age_group_for, calculate_iq, iq_category
+from .questions import QUESTIONS_BY_ID, QUESTIONS_PER_TEST, select_questions
+from .scoring import (
+    AGE_BANDS,
+    ALL_GROUP_LABELS,
+    BAND_DIFFICULTY,
+    band_for,
+    calculate_iq,
+    iq_category,
+)
 
-SESSION_START_KEY = "iq_test_started_at"
-
-
-def _require_profile(request):
-    """Users need a date of birth before taking the test (e.g. superusers created via CLI)."""
-    profile = get_profile(request.user)
-    if profile is None:
-        messages.info(request, "Please add your date of birth first — it's needed to age-adjust your IQ.")
-    return profile
+# The test in progress lives in the session: {"age", "question_ids", "started_at"}
+SESSION_TEST_KEY = "iq_test"
 
 
 def home(request):
@@ -29,10 +28,6 @@ def home(request):
 
 @login_required
 def dashboard(request):
-    profile = _require_profile(request)
-    if profile is None:
-        return redirect("profile")
-
     # Only THIS user's attempts — every user gets their own dashboard.
     attempts = request.user.attempts.all()
     stats = attempts.aggregate(best=Max("iq_score"), average=Avg("iq_score"), count=Count("id"))
@@ -43,17 +38,14 @@ def dashboard(request):
         "labels": [a.created_at.strftime("%d %b") for a in recent],
         "iq": [a.iq_score for a in recent],
     }
-
-    group = age_group_for(profile.age)
     return render(
         request,
         "iqtest/dashboard.html",
         {
-            "profile": profile,
-            "age_group_label": AGE_GROUP_LABELS[group],
             "attempts": attempts,
             "stats": stats,
             "latest": latest,
+            "latest_group_label": ALL_GROUP_LABELS.get(latest.age_group, "") if latest else "",
             "chart_data": chart_data,
         },
     )
@@ -61,17 +53,31 @@ def dashboard(request):
 
 @login_required
 def test_intro(request):
-    profile = _require_profile(request)
-    if profile is None:
-        return redirect("profile")
-    group = age_group_for(profile.age)
+    """Ask the user's age, then pick questions of the right difficulty."""
+    last = request.user.attempts.first()
+    form = AgeForm(request.POST or None, initial={"age": last.age_at_test if last else None})
+
+    if request.method == "POST" and form.is_valid():
+        age = form.cleaned_data["age"]
+        questions = select_questions(band_for(age)[4])
+        request.session[SESSION_TEST_KEY] = {
+            "age": age,
+            "question_ids": [q["id"] for q in questions],
+            "started_at": None,  # set when the questions are first shown
+        }
+        return redirect("take_test")
+
+    bands = [
+        {"label": label, "difficulty": BAND_DIFFICULTY[key]}
+        for key, label, *_ in AGE_BANDS
+    ]
     return render(
         request,
         "iqtest/test_intro.html",
         {
-            "profile": profile,
-            "age_group_label": AGE_GROUP_LABELS[group],
-            "question_count": len(get_questions(group)),
+            "form": form,
+            "bands": bands,
+            "question_count": QUESTIONS_PER_TEST,
             "time_limit": settings.IQ_TEST_TIME_LIMIT_MINUTES,
         },
     )
@@ -79,13 +85,17 @@ def test_intro(request):
 
 @login_required
 def take_test(request):
-    profile = _require_profile(request)
-    if profile is None:
-        return redirect("profile")
+    test = request.session.get(SESSION_TEST_KEY)
+    if not test or not test.get("question_ids"):
+        messages.info(request, "Enter your age to start the test.")
+        return redirect("test_intro")
 
-    age = profile.age
-    group = age_group_for(age)
-    questions = get_questions(group)
+    age = test["age"]
+    band_key, band_label, *_ = band_for(age)
+    questions = [QUESTIONS_BY_ID[qid] for qid in test["question_ids"] if qid in QUESTIONS_BY_ID]
+    if not questions:
+        request.session.pop(SESSION_TEST_KEY, None)
+        return redirect("test_intro")
 
     if request.method == "POST":
         correct = 0
@@ -110,14 +120,15 @@ def take_test(request):
                 }
             )
 
-        started = request.session.pop(SESSION_START_KEY, None)
+        started = test.get("started_at")
         time_taken = int(time.time() - started) if started else 0
+        request.session.pop(SESSION_TEST_KEY, None)
 
         iq = calculate_iq(correct, len(questions), age)
         attempt = TestAttempt.objects.create(
             user=request.user,
             age_at_test=age,
-            age_group=group,
+            age_group=band_key,
             score=correct,
             total_questions=len(questions),
             iq_score=iq,
@@ -127,8 +138,14 @@ def take_test(request):
         )
         return redirect("result", pk=attempt.pk)
 
-    # GET: start the timer and show the questions (correct answers are never sent to the browser)
-    request.session[SESSION_START_KEY] = time.time()
+    # GET: start the timer (only the first time, so refreshing doesn't reset it)
+    if not test.get("started_at"):
+        test["started_at"] = time.time()
+        request.session[SESSION_TEST_KEY] = test
+    elapsed = int(time.time() - test["started_at"])
+    remaining = max(0, settings.IQ_TEST_TIME_LIMIT_MINUTES * 60 - elapsed)
+
+    # Correct answers are never sent to the browser
     display_questions = [
         {"id": q["id"], "text": q["text"], "options": list(enumerate(q["options"]))}
         for q in questions
@@ -138,8 +155,10 @@ def take_test(request):
         "iqtest/take_test.html",
         {
             "questions": display_questions,
-            "age_group_label": AGE_GROUP_LABELS[group],
-            "time_limit_seconds": settings.IQ_TEST_TIME_LIMIT_MINUTES * 60,
+            "age": age,
+            "age_group_label": band_label,
+            "difficulty": BAND_DIFFICULTY[band_key],
+            "time_limit_seconds": remaining,
         },
     )
 
@@ -151,7 +170,7 @@ def result(request, pk):
     return render(
         request,
         "iqtest/result.html",
-        {"attempt": attempt, "age_group_label": AGE_GROUP_LABELS[attempt.age_group]},
+        {"attempt": attempt, "age_group_label": ALL_GROUP_LABELS.get(attempt.age_group, "")},
     )
 
 

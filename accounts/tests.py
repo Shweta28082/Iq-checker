@@ -1,4 +1,3 @@
-from datetime import date
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -35,8 +34,7 @@ class PhoneNormalizeTests(TestCase):
 class OTPFlowTests(TestCase):
     def make_user(self, phone="+919876543210", email="", email_verified=False):
         user = User.objects.create(username=phone.lstrip("+") if phone else "u_" + email, first_name="Asha", email=email)
-        Profile.objects.create(user=user, phone=phone or None, email_verified=email_verified,
-                               date_of_birth=date(2000, 1, 1))
+        Profile.objects.create(user=user, phone=phone or None, email_verified=email_verified)
         return user
 
     def logged_in(self):
@@ -46,7 +44,7 @@ class OTPFlowTests(TestCase):
     def test_signup_with_whatsapp(self, _):
         r = self.client.post(reverse("signup"), {
             "first_name": "Ravi", "method": "whatsapp", "phone": "9876543210",
-            "email": "", "date_of_birth": "2010-05-05",
+            "email": "",
         })
         self.assertRedirects(r, reverse("verify_otp"))
         self.assertFalse(User.objects.exists())  # not created until verified
@@ -70,7 +68,6 @@ class OTPFlowTests(TestCase):
     def test_signup_with_email(self, _):
         r = self.client.post(reverse("signup"), {
             "first_name": "Meera", "method": "email", "phone": "", "email": "Meera@Example.com",
-            "date_of_birth": "2001-02-03",
         })
         self.assertRedirects(r, reverse("verify_otp"))
         self.client.post(reverse("verify_otp"), {"code": CODE})
@@ -137,3 +134,39 @@ class OTPFlowTests(TestCase):
     def test_dashboard_requires_login(self, _):
         r = self.client.get(reverse("dashboard"))
         self.assertRedirects(r, reverse("login") + "?next=" + reverse("dashboard"))
+
+
+@override_settings(WHATSAPP_PROVIDER="console", EMAIL_PROVIDER="console")
+class AgeTestFlow(TestCase):
+    def setUp(self):
+        self.user = User.objects.create(username="u1", first_name="A")
+        Profile.objects.create(user=self.user, phone="+919000000009")
+        self.client.force_login(self.user)
+
+    def test_test_requires_age_first(self):
+        r = self.client.get(reverse("take_test"))
+        self.assertRedirects(r, reverse("test_intro"))
+
+    def test_invalid_age_rejected(self):
+        r = self.client.post(reverse("test_intro"), {"age": 3})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "ages 6 and up")
+
+    def test_difficulty_depends_on_age(self):
+        from iqtest.questions import QUESTIONS_BY_ID
+        def avg(age):
+            self.client.post(reverse("test_intro"), {"age": age})
+            ids = self.client.session["iq_test"]["question_ids"]
+            return sum(QUESTIONS_BY_ID[i]["level"] for i in ids) / len(ids)
+        self.assertLess(avg(7), avg(14))
+        self.assertLess(avg(14), avg(30))
+
+    def test_full_test_saves_result(self):
+        from iqtest.models import TestAttempt
+        self.client.post(reverse("test_intro"), {"age": 30})
+        r = self.client.get(reverse("take_test"))
+        self.assertEqual(r.status_code, 200)
+        r = self.client.post(reverse("take_test"), {})
+        attempt = TestAttempt.objects.get(user=self.user)
+        self.assertEqual(attempt.age_at_test, 30)
+        self.assertRedirects(r, reverse("result", args=[attempt.pk]))

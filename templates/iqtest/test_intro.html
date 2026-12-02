@@ -3,22 +3,35 @@
 {% block content %}
 <div class="narrow">
   <div class="card">
-    <p class="eyebrow">Ready?</p>
-    <h1>Your IQ test</h1>
+    <p class="eyebrow">Step 1 of 2</p>
+    <h1>How old are you?</h1>
+    <p class="muted">Your age decides how hard the questions are, and your score is compared with people of your age.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="field{% if form.age.errors %} has-error{% endif %}">
+        <label for="{{ form.age.id_for_label }}">{{ form.age.label }}</label>
+        {{ form.age }}
+        {% for error in form.age.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-large btn-block">Start test</button>
+    </form>
+
+    <h3>How difficulty works</h3>
     <ul class="info-list">
-      <li><span>Your age</span><strong>{{ profile.age }} years</strong></li>
-      <li><span>Question set</span><strong>{{ age_group_label }}</strong></li>
-      <li><span>Questions</span><strong>{{ question_count }}</strong></li>
-      <li><span>Time limit</span><strong>{{ time_limit }} minutes</strong></li>
+      {% for b in bands %}
+        <li><span>{{ b.label }}</span><strong>{{ b.difficulty }}</strong></li>
+      {% endfor %}
     </ul>
+
     <h3>Rules</h3>
     <ul class="rules">
-      <li>Pick one answer for each question. Unanswered questions count as wrong.</li>
-      <li>The test submits automatically when time runs out.</li>
-      <li>Your score is compared with what's typical for age {{ profile.age }}.</li>
-      <li>Work alone, without a calculator or search — otherwise the result means nothing!</li>
+      <li>{{ question_count }} questions, {{ time_limit }} minutes. It submits automatically when time runs out.</li>
+      <li>Unanswered questions count as wrong.</li>
+      <li>Please enter your real age, otherwise the result means nothing.</li>
+      <li>Work alone, without a calculator or search.</li>
     </ul>
-    <a class="btn btn-large btn-block" href="{% url 'take_test' %}">Start test</a>
   </div>
 </div>
 {% endblock %}

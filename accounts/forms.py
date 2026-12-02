@@ -1,28 +1,13 @@
-from datetime import date
-
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
 
-from .models import Profile, calculate_age
+from .models import Profile
 from .phone import InvalidPhone, normalize_phone
 
 User = get_user_model()
-MIN_AGE = 6
-MAX_AGE = 110
 
 METHOD_CHOICES = [("whatsapp", "WhatsApp"), ("email", "Email")]
-
-
-def validate_dob(dob):
-    if dob > date.today():
-        raise forms.ValidationError("Date of birth can't be in the future.")
-    age = calculate_age(dob)
-    if age < MIN_AGE:
-        raise forms.ValidationError(f"You must be at least {MIN_AGE} years old to take the test.")
-    if age > MAX_AGE:
-        raise forms.ValidationError("Please enter a valid date of birth.")
-    return dob
 
 
 def email_taken(email, exclude_user=None):
@@ -107,17 +92,10 @@ class SignUpForm(MethodFormMixin, StyledFormMixin, forms.Form):
                                label="Get your code by")
     phone = PhoneField(required=False)
     email = LowerEmailField(required=False, label="Email address")
-    date_of_birth = forms.DateField(
-        widget=forms.DateInput(attrs={"type": "date"}),
-        help_text="Used to compare your score with people of your age.",
-    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._style_fields()
-
-    def clean_date_of_birth(self):
-        return validate_dob(self.cleaned_data["date_of_birth"])
 
     def clean(self):
         cleaned = super().clean()
@@ -218,11 +196,7 @@ class OTPForm(StyledFormMixin, forms.Form):
 
 class ProfileForm(StyledFormMixin, forms.Form):
     first_name = forms.CharField(max_length=50, label="Full name")
-    date_of_birth = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._style_fields()
-
-    def clean_date_of_birth(self):
-        return validate_dob(self.cleaned_data["date_of_birth"])
