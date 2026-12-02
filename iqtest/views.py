@@ -59,7 +59,14 @@ def test_intro(request):
 
     if request.method == "POST" and form.is_valid():
         age = form.cleaned_data["age"]
-        questions = select_questions(band_for(age)[4])
+        # Avoid questions from the user's last 3 attempts so tests feel fresh
+        recent_ids = {
+            item.get("id")
+            for attempt in request.user.attempts.all()[:3]
+            for item in attempt.answers
+            if item.get("id")
+        }
+        questions = select_questions(band_for(age)[4], avoid_ids=recent_ids)
         request.session[SESSION_TEST_KEY] = {
             "age": age,
             "question_ids": [q["id"] for q in questions],
@@ -113,6 +120,7 @@ def take_test(request):
             correct += int(is_correct)
             review.append(
                 {
+                    "id": q["id"],
                     "question": q["text"],
                     "your_answer": q["options"][chosen] if chosen is not None else None,
                     "correct_answer": q["options"][q["answer"]],

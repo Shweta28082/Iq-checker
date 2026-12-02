@@ -20,11 +20,11 @@ MIN_AGE, MAX_AGE = 6, 100
 
 # key, label, lowest age, highest age, target difficulty (1 = very easy … 5 = very hard)
 AGE_BANDS = [
-    ("6-8", "Ages 6–8", 6, 8, 1.0),
-    ("9-12", "Ages 9–12", 9, 12, 1.9),
-    ("13-15", "Ages 13–15", 13, 15, 2.7),
-    ("16-17", "Ages 16–17", 16, 17, 3.6),
-    ("18+", "Ages 18+", 18, MAX_AGE, 4.3),
+    ("6-8", "Ages 6–8", 6, 8, 1.3),
+    ("9-12", "Ages 9–12", 9, 12, 2.3),
+    ("13-15", "Ages 13–15", 13, 15, 3.1),
+    ("16-17", "Ages 16–17", 16, 17, 3.8),
+    ("18+", "Ages 18+", 18, MAX_AGE, 4.5),
 ]
 DIFFICULTY_NAMES = {1: "Very easy", 2: "Easy", 3: "Medium", 4: "Hard", 5: "Very hard"}
 # How each band's question set is described to the user
