@@ -85,22 +85,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
   const data = JSON.parse(document.getElementById("chart-data").textContent);
-  new Chart(document.getElementById("iqChart"), {
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const chart = new Chart(document.getElementById("iqChart"), {
     type: "line",
     data: {
       labels: data.labels,
       datasets: [{
         label: "IQ",
         data: data.iq,
-        borderColor: "#1d1a4b",
-        backgroundColor: "rgba(255,200,61,0.45)",
         fill: true,
         tension: 0.3,
         pointRadius: 6,
-        pointBorderColor: "#1d1a4b",
         pointBorderWidth: 2.5,
         borderWidth: 3,
-        pointBackgroundColor: "#ff6b6b",
       }],
     },
     options: {
@@ -110,6 +107,19 @@
       scales: { y: { suggestedMin: 70, suggestedMax: 140 } },
     },
   });
+  // Colours follow the light/dark theme
+  function paint() {
+    const ink = css("--ink"), ds = chart.data.datasets[0];
+    ds.borderColor = ink;
+    ds.backgroundColor = css("--sun-soft");
+    ds.pointBackgroundColor = "#ff6b6b";
+    ds.pointBorderColor = ink;
+    chart.options.scales.x = { ticks: { color: ink }, grid: { color: css("--faint") } };
+    chart.options.scales.y = { suggestedMin: 70, suggestedMax: 140, ticks: { color: ink }, grid: { color: css("--faint") } };
+    chart.update();
+  }
+  paint();
+  window.addEventListener("themechange", paint);
 </script>
 {% endif %}
 {% endblock %}
