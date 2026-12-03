@@ -8,7 +8,7 @@ An age-adjusted IQ test web app with sign-up, login, private results and a perso
   one on their Profile page, then log in with either. Codes are hashed, expire after 5 minutes,
   allow 5 wrong tries, and are rate-limited (60 s resend, 5 per hour).
 - **Age asked before each test** (not at sign-up) – the age picks one of 5 bands (6–8, 9–12, 13–15, 16–17, 18+), and
-  12 questions are drawn at random from a **bank of 212** at that band's difficulty (levels 1–5). Questions from
+  12 questions are drawn at random from a **bank of 234** at that band's difficulty (levels 1–5). Questions from
   your last 3 tests are avoided, so attempts don't repeat.
 - **Age-adjusted IQ** – your score is compared with what's typical for your exact age and converted
   to the standard IQ scale (mean 100, SD 15). See `iqtest/scoring.py`.
@@ -179,7 +179,7 @@ iq_checker/
 ```
 
 ## Customising
-- **Add questions:** append `Q("q301", level 1-5, "text", [options], "correct option")` to `iqtest/questions.py`.
+- **Add questions:** append `Q("q323", level 1-5, "text", [options], "correct option")` to `iqtest/questions.py`.
 - **Change time limit:** `IQ_TEST_TIME_LIMIT_MINUTES` in `iqproject/settings.py`.
 - **Change norms:** `expected_performance()` in `iqtest/scoring.py`.
 
