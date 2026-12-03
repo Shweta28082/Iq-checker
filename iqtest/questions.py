@@ -200,7 +200,7 @@ QUESTION_BANK = [
     Q("q243", 5, "A 3×3×3 cube is painted red on all six faces and cut into 27 small cubes. How many small cubes have paint on EXACTLY two faces?", ["6", "8", "12", "24"], "12"),
     Q("q244", 4, "The same painted 3×3×3 cube is cut into 27 small cubes. How many have NO paint on any face?", ["0", "1", "3", "6"], "1"),
     Q("q245", 5, "Each position follows its own rule:  AZ, CX, FU, JQ, ?", ["OL", "OK", "PL", "PM"], "OL"),
-    Q("q246", 5, "How many diagonals does a regular hexagon have?", ["6", "9", "12", "15"], "9"),
+    Q("q246", 5, "A standard 6-sided die has opposite faces summing to 7. If 1 is facing North and 2 is facing East, which number is facing Up (assuming standard right-handed Western die layout where 1, 2, 3 meet counterclockwise around a vertex)?", ["3", "4", "5", "6"], "3"),
     Q("q247", 5, "Complete the sequence (alphabet positions):  C, F, L, X, ?", ["V", "W", "X", "Y"], "V"),
     Q("q248", 5, "How many triangles can be found in a regular pentagram (a five-pointed star drawn with 5 straight lines)?", ["5", "8", "10", "12"], "10"),
     Q("q249", 5, "A cross-shaped net of 6 squares is folded into a cube. How many edges of the flat net are glued to other edges to form the cube?", ["10 edges (5 pairs)", "12 edges (6 pairs)", "14 edges (7 pairs)", "16 edges (8 pairs)"], "14 edges (7 pairs)"),
