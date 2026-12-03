@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <p class="eyebrow">Your dashboard</p>
-    <h1>Hi, {{ user.first_name|default:user.username }} 👋</h1>
+    <h1>Hi, {{ user.first_name|default:"there" }} 👋</h1>
     <p class="muted">{% if latest %}Last test: {{ latest.age_group_label }}{% else %}You'll choose your age group when you start a test.{% endif %}</p>
   </div>
   <a class="btn" href="{% url 'test_intro' %}">{% if stats.count %}Take test again{% else %}Take your first test{% endif %}</a>
@@ -92,12 +92,15 @@
       datasets: [{
         label: "IQ",
         data: data.iq,
-        borderColor: "#4f46e5",
-        backgroundColor: "rgba(79,70,229,0.12)",
+        borderColor: "#1d1a4b",
+        backgroundColor: "rgba(255,200,61,0.45)",
         fill: true,
         tension: 0.3,
-        pointRadius: 5,
-        pointBackgroundColor: "#4f46e5",
+        pointRadius: 6,
+        pointBorderColor: "#1d1a4b",
+        pointBorderWidth: 2.5,
+        borderWidth: 3,
+        pointBackgroundColor: "#ff6b6b",
       }],
     },
     options: {

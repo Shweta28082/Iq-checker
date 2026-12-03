@@ -2,35 +2,77 @@
 {% block title %}Welcome{% endblock %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">Age-adjusted IQ test</p>
-  <h1>How sharp is your mind <span class="accent">for your age?</span></h1>
-  <p class="lead">
-    Tell us your age, then answer 12 reasoning questions picked at random from a bank of 140, at a difficulty that suits your age. Your score is compared with
-    what's typical for people your age, so a 9-year-old and a 40-year-old are judged fairly.
-  </p>
-  <div class="hero-actions">
-    {% if user.is_authenticated %}
-      <a class="btn btn-large" href="{% url 'test_intro' %}">Take the test</a>
-      <a class="btn btn-ghost btn-large" href="{% url 'dashboard' %}">My dashboard</a>
-    {% else %}
-      <a class="btn btn-large" href="{% url 'signup' %}">Create free account</a>
-      <a class="btn btn-ghost btn-large" href="{% url 'login' %}">I already have one</a>
-    {% endif %}
+  <div>
+    <p class="eyebrow">Free puzzle test</p>
+    <h1>How sharp is your brain for your age?</h1>
+    <p class="lead">
+      Pick your age group, then solve 12 puzzles chosen at random from a bank of 140.
+      Younger players get easier ones, so everyone gets a fair score.
+    </p>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a class="btn btn-large" href="{% url 'test_intro' %}">Take the test</a>
+        <a class="btn btn-ghost btn-large" href="{% url 'dashboard' %}">My dashboard</a>
+      {% else %}
+        <a class="btn btn-large" href="{% url 'signup' %}">Create free account</a>
+        <a class="btn btn-ghost btn-large" href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="puzzle" id="puzzle" aria-label="Try one puzzle">
+    <p class="puzzle-title">Try one now. What comes next?</p>
+    <div class="puzzle-seq">
+      <div class="tile">2</div><div class="tile">4</div><div class="tile">8</div><div class="tile">16</div>
+      <div class="tile tile-blank" id="blank">?</div>
+    </div>
+    <div class="puzzle-options" id="options">
+      <button type="button" data-v="24">24</button>
+      <button type="button" data-v="30">30</button>
+      <button type="button" data-v="32">32</button>
+      <button type="button" data-v="36">36</button>
+    </div>
+    <p class="puzzle-note" id="note" aria-live="polite"></p>
   </div>
 </section>
 
-<section class="features">
-  <div class="card feature">
-    <h3>Questions for your age</h3>
-    <p>Separate question sets for children (6–12), teens (13–17) and adults (18+).</p>
-  </div>
-  <div class="card feature">
-    <h3>Fair, age-based scoring</h3>
-    <p>Your raw score is converted to the standard IQ scale (mean 100) using norms for your exact age.</p>
-  </div>
-  <div class="card feature">
-    <h3>Private dashboard</h3>
-    <p>Results are shown only after you log in. Track every attempt and your progress over time.</p>
-  </div>
-</section>
+<h2 class="section-title">How it works</h2>
+<ol class="steps">
+  <li>
+    <h3>Log in with a code</h3>
+    <p>We send a 6-digit code to your WhatsApp or email. No password to remember.</p>
+  </li>
+  <li>
+    <h3>Pick your age group</h3>
+    <p>Choose 8–11, 12–15, 16–19 or above 19. The puzzles match your group.</p>
+  </li>
+  <li>
+    <h3>Get your IQ</h3>
+    <p>See your score, review every answer, and track your progress on your own dashboard.</p>
+  </li>
+</ol>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const blank = document.getElementById("blank");
+    const note = document.getElementById("note");
+    document.getElementById("options").addEventListener("click", function (e) {
+      const btn = e.target.closest("button");
+      if (!btn || blank.classList.contains("solved")) return;
+      if (btn.dataset.v === "32") {
+        btn.classList.add("right");
+        blank.textContent = "32";
+        blank.classList.add("solved");
+        note.textContent = "Yes! Each number doubles. Ready for 12 more?";
+      } else {
+        btn.classList.remove("wrong");
+        void btn.offsetWidth;
+        btn.classList.add("wrong");
+        note.textContent = "Not quite. Look at how 2 becomes 4, and 4 becomes 8.";
+      }
+    });
+  })();
+</script>
 {% endblock %}

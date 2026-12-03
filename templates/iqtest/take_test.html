@@ -3,11 +3,14 @@
 {% block content %}
 <div class="narrow">
   <div class="test-bar card">
-    <div>
-      <strong>Age {{ age }} · {{ difficulty }}</strong>
-      <span class="muted"> · <span id="answered">0</span>/{{ questions|length }} answered</span>
+    <div class="test-bar-top">
+      <div>
+        <strong>{{ age_group_label }} · {{ difficulty }}</strong>
+        <span class="muted"> · <span id="answered">0</span> of {{ questions|length }} answered</span>
+      </div>
+      <div class="timer" id="timer" data-seconds="{{ time_limit_seconds }}">--:--</div>
     </div>
-    <div class="timer" id="timer" data-seconds="{{ time_limit_seconds }}">--:--</div>
+    <div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="{{ questions|length }}"><div id="progressFill" style="width: 0%"></div></div>
   </div>
 
   <form method="post" id="testForm">
@@ -42,7 +45,13 @@
   function countAnswered() {
     return new Set([...form.querySelectorAll("input[type=radio]:checked")].map(i => i.name)).size;
   }
-  form.addEventListener("change", () => { answeredEl.textContent = countAnswered(); });
+  const fill = document.getElementById("progressFill");
+  form.addEventListener("change", () => {
+    const n = countAnswered();
+    answeredEl.textContent = n;
+    fill.style.width = (100 * n / total) + "%";
+    fill.parentElement.setAttribute("aria-valuenow", n);
+  });
 
   function tick() {
     const m = Math.floor(remaining / 60), s = remaining % 60;
