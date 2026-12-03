@@ -77,10 +77,20 @@
   </div>
 {% endif %}
 
+<h2 class="section-title">Brain-teaser of the day</h2>
+<div class="puzzle" id="puzzle" aria-label="Try one puzzle">
+  <p class="puzzle-title">Expert level. What comes next?</p>
+  <div class="puzzle-seq"></div>
+  <div class="puzzle-options"></div>
+  <p class="puzzle-note" aria-live="polite"></p>
+</div>
+
 {{ chart_data|json_script:"chart-data" }}
 {% endblock %}
 
 {% block scripts %}
+{% load static %}
+<script src="{% static 'js/puzzle.js' %}"></script>
 {% if attempts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
