@@ -1,5 +1,5 @@
 """
-Question bank: 233 questions (111 of them very hard, for adults), each with a difficulty level.
+Question bank: 234 questions (112 of them very hard, for adults), each with a difficulty level.
 
 level 1 = very easy (ages 6-8) ... level 5 = very hard (adults).
 
@@ -200,6 +200,7 @@ QUESTION_BANK = [
     Q("q243", 5, "A 3×3×3 cube is painted red on all six faces and cut into 27 small cubes. How many small cubes have paint on EXACTLY two faces?", ["6", "8", "12", "24"], "12"),
     Q("q244", 4, "The same painted 3×3×3 cube is cut into 27 small cubes. How many have NO paint on any face?", ["0", "1", "3", "6"], "1"),
     Q("q245", 5, "Each position follows its own rule:  AZ, CX, FU, JQ, ?", ["OL", "OK", "PL", "PM"], "OL"),
+    Q("q246", 5, "Seven boxes A, B, C, D, E, F and G are stacked vertically, one above another. (1) A is somewhere above B. (2) C is exactly two positions below A. (3) F is immediately below A. (4) D is exactly two positions above F. (5) E is exactly two positions below B. Which box occupies the fourth position from the top?", ["B", "C", "D", "F", "E"], "C"),
     Q("q247", 5, "Complete the sequence (alphabet positions):  C, F, L, X, ?", ["V", "W", "X", "Y"], "V"),
     Q("q248", 5, "How many triangles can be found in a regular pentagram (a five-pointed star drawn with 5 straight lines)?", ["5", "8", "10", "12"], "10"),
     Q("q249", 5, "A cross-shaped net of 6 squares is folded into a cube. How many edges of the flat net are glued to other edges to form the cube?", ["10 edges (5 pairs)", "12 edges (6 pairs)", "14 edges (7 pairs)", "16 edges (8 pairs)"], "14 edges (7 pairs)"),
