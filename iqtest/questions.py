@@ -1,5 +1,5 @@
 """
-Question bank: 187 questions (65 of them very hard, for adults), each with a difficulty level.
+Question bank: 212 questions (90 of them very hard, for adults), each with a difficulty level.
 
 level 1 = very easy (ages 6-8) ... level 5 = very hard (adults).
 
@@ -231,6 +231,32 @@ QUESTION_BANK = [
     Q("q273", 5, "What letter comes next?  B, D, G, K, P, ?", ["T", "U", "V", "W"], "V"),
     Q("q274", 5, "VIGILANT is to CARELESS as FRUGAL is to:", ["Thrifty", "Extravagant", "Careful", "Stingy"], "Extravagant"),
     Q("q275", 5, "If CAT = 24 and DOG = 26 (each letter is its alphabet position, A = 1), what is BIRD?", ["31", "33", "35", "37"], "33"),
+    # ---- batch 3: 25 more very hard questions ----
+    Q("q276", 5, "Which number comes next?  2, 5, 10, 17, 26, 37, ?", ["48", "49", "50", "52"], "50"),
+    Q("q277", 5, "Which number comes next?  1, 3, 6, 11, 18, 29, ?", ["40", "42", "44", "47"], "42"),
+    Q("q278", 5, "Which number comes next?  4, 6, 9, 14, 23, 40, ?", ["63", "67", "73", "77"], "73"),
+    Q("q279", 5, "Which number comes next?  7, 9, 13, 21, 37, ?", ["53", "61", "65", "69"], "69"),
+    Q("q280", 5, "Which number comes next?  2, 10, 30, 68, 130, ?", ["200", "212", "222", "240"], "222"),
+    Q("q281", 5, "Which number comes next?  5, 11, 23, 47, 95, ?", ["143", "181", "190", "191"], "191"),
+    Q("q282", 5, "Two patterns are woven together.  2, 3, 4, 6, 8, 12, 16, ?", ["20", "22", "24", "32"], "24"),
+    Q("q283", 5, "A two-digit number has digits that add up to 11. When the digits are reversed the number increases by 27. What is the number?", ["38", "47", "56", "29"], "47"),
+    Q("q284", 5, "A 40-litre mixture is 25% alcohol. How many litres of water must be added to make it 20% alcohol?", ["5", "8", "10", "12"], "10"),
+    Q("q285", 5, "A car drives from A to B at 60 km/h and returns along the same road at 40 km/h. What is its average speed for the whole trip?", ["45 km/h", "48 km/h", "50 km/h", "52 km/h"], "48 km/h"),
+    Q("q286", 5, "A price is raised by 20% and then the new price is reduced by 20%. Compared with the original price, the final price is:", ["The same", "4% lower", "4% higher", "2% lower"], "4% lower"),
+    Q("q287", 5, "A father is four times as old as his son. In 20 years he will be twice as old as his son. How old is the father now?", ["32", "36", "40", "44"], "40"),
+    Q("q288", 5, "A bag holds 4 red and 6 blue balls. Two are drawn without replacement. What is the probability that both are red?", ["4/25", "2/15", "1/6", "2/9"], "2/15"),
+    Q("q289", 5, "In how many different ways can 5 people be seated around a round table (rotations count as the same arrangement)?", ["24", "60", "120", "125"], "24"),
+    Q("q290", 5, "What is the remainder when 2⁵⁰ is divided by 7?", ["1", "2", "4", "6"], "4"),
+    Q("q291", 5, "A says \"B is lying.\" B says \"C is lying.\" C says \"A and B are both lying.\" Exactly who is telling the truth?", ["Only A", "Only B", "Only C", "All three"], "Only B"),
+    Q("q292", 5, "In a class of 30, Meera ranks 8th from the top and Nina is 5 places below her. What is Nina's rank from the bottom?", ["16", "17", "18", "19"], "18"),
+    Q("q293", 5, "Asha walks 7 km north, then 12 km east, then 2 km south. How far is she from where she started?", ["13 km", "14 km", "17 km", "21 km"], "13 km"),
+    Q("q294", 5, "In a mirror, a clock appears to show 4:20. What is the actual time?", ["7:40", "8:40", "7:20", "8:20"], "7:40"),
+    Q("q295", 5, "All poets are dreamers. Some dreamers are artists.  I: Some poets are artists.  II: Some artists are dreamers.", ["Only I follows", "Only II follows", "Both follow", "Neither follows"], "Only II follows"),
+    Q("q296", 5, "PESSIMIST is to OPTIMIST as SKEPTIC is to:", ["Cynic", "Believer", "Doubter", "Critic"], "Believer"),
+    Q("q297", 5, "Which number is the odd one out?  27, 64, 125, 144, 216", ["27", "64", "144", "216"], "144"),
+    Q("q298", 5, "What comes next?  ACF, BDG, CEH, ?", ["DFI", "DEI", "DFJ", "EFI"], "DFI"),
+    Q("q299", 5, "If the 5th of a month is a Tuesday, what day of the week is the 29th of the same month?", ["Wednesday", "Thursday", "Friday", "Saturday"], "Friday"),
+    Q("q300", 5, "A cube has one corner sliced off by a single flat cut through the three neighbouring vertices. How many faces does the remaining solid have?", ["6", "7", "8", "9"], "7"),
 ]
 
 QUESTIONS_BY_ID = {q["id"]: q for q in QUESTION_BANK}
