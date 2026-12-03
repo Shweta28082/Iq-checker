@@ -13,8 +13,8 @@ User = get_user_model()
 
 class BankTests(TestCase):
     def test_bank_is_valid(self):
-        self.assertEqual(len(QUESTION_BANK), 164)
-        self.assertEqual(len({q["id"] for q in QUESTION_BANK}), 164)
+        self.assertEqual(len(QUESTION_BANK), 187)
+        self.assertEqual(len({q["id"] for q in QUESTION_BANK}), 187)
         for q in QUESTION_BANK:
             self.assertTrue(0 <= q["answer"] < len(q["options"]))
             self.assertIn(q["level"], range(1, 6))
