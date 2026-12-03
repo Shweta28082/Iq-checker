@@ -27,6 +27,10 @@ class TestAttempt(models.Model):
         return f"{self.user.username} – IQ {self.iq_score} ({self.created_at:%d %b %Y})"
 
     @property
+    def age_group_label(self):
+        return ALL_GROUP_LABELS.get(self.age_group, self.age_group)
+
+    @property
     def percentage(self):
         return round(100 * self.score / self.total_questions) if self.total_questions else 0
 

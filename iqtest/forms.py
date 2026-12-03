@@ -1,16 +1,12 @@
 from django import forms
 
-from .scoring import MAX_AGE, MIN_AGE
+from .scoring import AGE_BANDS, BAND_DIFFICULTY
 
 
-class AgeForm(forms.Form):
-    age = forms.IntegerField(
-        label="Your age",
-        min_value=MIN_AGE,
-        max_value=MAX_AGE,
-        widget=forms.NumberInput(attrs={"class": "input age-input", "inputmode": "numeric", "autofocus": True}),
-        error_messages={
-            "min_value": f"The test is for ages {MIN_AGE} and up.",
-            "max_value": "Please enter a valid age.",
-        },
+class AgeGroupForm(forms.Form):
+    group = forms.ChoiceField(
+        label="Your age group",
+        choices=[("", "Select your age group")] + [(key, label) for key, label, *_ in AGE_BANDS],
+        widget=forms.Select(attrs={"class": "input", "autofocus": True}),
+        error_messages={"required": "Please select your age group.", "invalid_choice": "Please select your age group."},
     )

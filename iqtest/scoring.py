@@ -20,24 +20,26 @@ MIN_AGE, MAX_AGE = 6, 100
 
 # key, label, lowest age, highest age, target difficulty (1 = very easy … 5 = very hard)
 AGE_BANDS = [
-    ("6-8", "Ages 6–8", 6, 8, 1.3),
-    ("9-12", "Ages 9–12", 9, 12, 2.3),
-    ("13-15", "Ages 13–15", 13, 15, 3.1),
-    ("16-17", "Ages 16–17", 16, 17, 3.8),
-    ("18+", "Ages 18+", 18, MAX_AGE, 4.5),
+    ("8-11", "8–11 years", 8, 11, 2.0),
+    ("12-15", "12–15 years", 12, 15, 3.0),
+    ("16-19", "16–19 years", 16, 19, 3.9),
+    ("20+", "Above 19 (20+ years)", 20, MAX_AGE, 4.5),
 ]
+# The user picks a group, not an exact age, so each group is scored as this typical age
+REPRESENTATIVE_AGE = {"8-11": 10, "12-15": 14, "16-19": 18, "20+": 30}
 DIFFICULTY_NAMES = {1: "Very easy", 2: "Easy", 3: "Medium", 4: "Hard", 5: "Very hard"}
 # How each band's question set is described to the user
-BAND_DIFFICULTY = {"6-8": "Very easy", "9-12": "Easy", "13-15": "Medium", "16-17": "Hard", "18+": "Very hard"}
+BAND_DIFFICULTY = {"8-11": "Easy", "12-15": "Medium", "16-19": "Hard", "20+": "Very hard"}
 
 AGE_GROUP_LABELS = {key: label for key, label, *_ in AGE_BANDS}
 # Groups used by earlier versions of the app, kept so old results still display
 LEGACY_GROUP_LABELS = {
+    "6-8": "Ages 6–8", "9-12": "Ages 9–12", "13-15": "Ages 13–15", "16-17": "Ages 16–17", "18+": "Ages 18+",
     "child": "Child (6–12 years)",
     "teen": "Teen (13–17 years)",
     "adult": "Adult (18+ years)",
 }
-ALL_GROUP_LABELS = {**AGE_GROUP_LABELS, **LEGACY_GROUP_LABELS}
+ALL_GROUP_LABELS = {**LEGACY_GROUP_LABELS, **AGE_GROUP_LABELS}
 
 IQ_MIN, IQ_MAX = 55, 160
 
@@ -77,7 +79,7 @@ def expected_performance(age):
     and rises with age inside it (an older child in the band is expected to do better).
     """
     key, _label, lo, hi, _target = band_for(age)
-    if key == "18+":
+    if key == "20+":
         if age < 60:
             return 0.62, 0.19
         if age < 70:             # older adults: norms adjusted, as real IQ tests do

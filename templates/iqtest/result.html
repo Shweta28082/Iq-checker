@@ -16,9 +16,9 @@
       <span class="stat-sub">{{ attempt.percentage }}%</span>
     </div>
     <div class="card stat">
-      <span class="stat-label">Age at test</span>
-      <span class="stat-value">{{ attempt.age_at_test }}</span>
-      <span class="stat-sub">{{ age_group_label }}</span>
+      <span class="stat-label">Age group</span>
+      <span class="stat-value stat-value-sm">{{ age_group_label }}</span>
+      <span class="stat-sub">Difficulty: {{ difficulty }}</span>
     </div>
     <div class="card stat">
       <span class="stat-label">Time taken</span>
@@ -31,7 +31,7 @@
     <h2>How your IQ was calculated</h2>
     <p class="muted">
       You answered {{ attempt.percentage }}% of the questions correctly. That result was compared
-      with the typical score for a {{ attempt.age_at_test }}-year-old and converted to the standard IQ
+      with the typical score for the {{ age_group_label }} age group and converted to the standard IQ
       scale, where 100 is average and about two-thirds of people score between 85 and 115.
     </p>
   </div>

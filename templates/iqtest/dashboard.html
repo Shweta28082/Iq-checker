@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Your dashboard</p>
     <h1>Hi, {{ user.first_name|default:user.username }} 👋</h1>
-    <p class="muted">{% if latest %}Last test: age {{ latest.age_at_test }} · {{ latest_group_label }}{% else %}You'll enter your age when you start a test.{% endif %}</p>
+    <p class="muted">{% if latest %}Last test: {{ latest.age_group_label }}{% else %}You'll choose your age group when you start a test.{% endif %}</p>
   </div>
   <a class="btn" href="{% url 'test_intro' %}">{% if stats.count %}Take test again{% else %}Take your first test{% endif %}</a>
 </div>
@@ -44,7 +44,7 @@
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>Date</th><th>IQ</th><th>Category</th><th>Score</th><th>Age</th><th>Time</th><th></th></tr>
+          <tr><th>Date</th><th>IQ</th><th>Category</th><th>Score</th><th>Age group</th><th>Time</th><th></th></tr>
         </thead>
         <tbody>
           {% for a in attempts %}
@@ -53,7 +53,7 @@
             <td><strong>{{ a.iq_score }}</strong></td>
             <td>{{ a.category }}</td>
             <td>{{ a.score }}/{{ a.total_questions }}</td>
-            <td>{{ a.age_at_test }}</td>
+            <td>{{ a.age_group_label }}</td>
             <td>{{ a.time_taken_display }}</td>
             <td class="row-actions">
               <a href="{% url 'result' a.pk %}">View</a>

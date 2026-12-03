@@ -1,5 +1,5 @@
 """
-Question bank: 100 questions, each with a difficulty level.
+Question bank: 140 questions, each with a difficulty level.
 
 level 1 = very easy (ages 6-8) ... level 5 = very hard (adults).
 
@@ -129,29 +129,84 @@ QUESTION_BANK = [
     Q("q098", 5, "If x + 1/x = 3, what is x² + 1/x²?", ["5", "7", "9", "11"], "7"),
     Q("q099", 5, "What comes next?  O, T, T, F, F, S, S, ?", ["E", "N", "T", "O"], "E"),
     Q("q100", 5, "A father is 4 times as old as his son. In 20 years he will be twice as old as his son. How old is the son now?", ["8", "10", "12", "15"], "10"),
+
+    # ============ 40 more questions (levels 2-5) ============
+    Q("q101", 2, "Which number is the odd one out?  2, 4, 6, 9, 10", ["2", "4", "9", "10"], "9"),
+    Q("q102", 2, "What is 7 × 8?", ["54", "56", "63", "48"], "56"),
+    Q("q103", 2, "Which one does NOT belong?", ["Rose", "Lily", "Tulip", "Oak"], "Oak"),
+    Q("q104", 2, "Fish is to water as bird is to ...", ["Nest", "Air", "Tree", "Egg"], "Air"),
+
+    Q("q105", 3, "A rope is cut into 4 equal pieces, each 15 cm long. How long was the rope?", ["45 cm", "60 cm", "75 cm", "19 cm"], "60 cm"),
+    Q("q106", 3, "Which number comes next?  2, 5, 10, 17, 26, ?", ["35", "36", "37", "38"], "37"),
+    Q("q107", 3, "If 8 pens cost ₹96, how much do 5 pens cost?", ["₹48", "₹60", "₹72", "₹64"], "₹60"),
+    Q("q108", 3, "Ravi is 12th from the top and 28th from the bottom in a class. How many students are in the class?", ["38", "39", "40", "41"], "39"),
+    Q("q109", 3, "The ratio of boys to girls in a class is 3:2. If there are 30 students, how many are girls?", ["10", "12", "15", "18"], "12"),
+    Q("q110", 3, "What is 3/5 of 80?", ["40", "45", "48", "50"], "48"),
+    Q("q111", 3, "If today is Wednesday, what day will it be after 10 days?", ["Friday", "Saturday", "Sunday", "Monday"], "Saturday"),
+    Q("q112", 3, "Two numbers are in the ratio 3:4 and add up to 84. What is the smaller number?", ["24", "36", "42", "48"], "36"),
+    Q("q113", 3, "A square has an area of 144 cm². What is its perimeter?", ["36 cm", "48 cm", "72 cm", "144 cm"], "48 cm"),
+    Q("q114", 3, "6 men dig a trench in 8 days. How many days will 4 men (same speed) take?", ["5", "10", "12", "16"], "12"),
+    Q("q115", 3, "Seven people stand in a line. P is 3rd from the left and Q is 2nd from the right. How many people stand between P and Q?", ["1", "2", "3", "4"], "2"),
+    Q("q116", 3, "What do the angles inside any triangle add up to?", ["90°", "180°", "270°", "360°"], "180°"),
+
+    Q("q117", 4, "Which number comes next?  1, 4, 27, 16, 125, ?", ["36", "49", "216", "64"], "36"),
+    Q("q118", 4, "A shopkeeper marks goods 25% above cost price and then gives a 20% discount. What is the result?", ["20% profit", "5% profit", "No profit, no loss", "5% loss"], "No profit, no loss"),
+    Q("q119", 4, "If 3x + 5 = 20, what is the value of x²?", ["5", "15", "25", "125"], "25"),
+    Q("q120", 4, "Which number comes next?  4, 6, 9, 13.5, ?", ["18", "19.5", "20.25", "21"], "20.25"),
+    Q("q121", 4, "A cyclist rides 15 km at 10 km/h and returns the same way at 15 km/h. What is the average speed for the whole trip?", ["12 km/h", "12.5 km/h", "13 km/h", "10 km/h"], "12 km/h"),
+    Q("q122", 4, "In 5 years Ali will be twice as old as he was 5 years ago. How old is he now?", ["10", "15", "20", "25"], "15"),
+    Q("q123", 4, "Tributary is to river as branch is to ...", ["Leaf", "Tree", "Root", "Forest"], "Tree"),
+    Q("q124", 4, "How many two-digit numbers are divisible by 9?", ["9", "10", "11", "12"], "10"),
+    Q("q125", 4, "Two friends start from the same point and walk in opposite directions at 4 km/h and 3 km/h. How far apart are they after 2 hours?", ["7 km", "10 km", "14 km", "2 km"], "14 km"),
+    Q("q126", 4, "Which of these numbers is divisible by 11?", ["3674", "4126", "5127", "6321"], "3674"),
+    Q("q127", 4, "All pens are books. No book is a table. Is the conclusion \"No pen is a table\" true?", ["True", "False", "Can't say", "Only sometimes"], "True"),
+    Q("q128", 4, "How many diagonals does a hexagon have?", ["6", "9", "12", "15"], "9"),
+    Q("q129", 4, "A is to the east of B. B is to the north of C. D is to the west of C. In which direction is D from A?", ["South-west", "North-west", "South", "West"], "South-west"),
+    Q("q130", 4, "The average age of 4 friends is 20. When a fifth friend joins, the average becomes 22. How old is the fifth friend?", ["24", "28", "30", "32"], "30"),
+
+    Q("q131", 5, "A bag has 4 red and 6 blue balls. Two balls are drawn one after another without replacement. What is the probability that both are red?", ["4/25", "2/15", "1/5", "3/10"], "2/15"),
+    Q("q132", 5, "A can do a job in 10 days and B in 15 days. A works alone for 4 days and then leaves. How many more days does B need to finish the job?", ["6", "8", "9", "10"], "9"),
+    Q("q133", 5, "How many different 3-digit numbers can be made from the digits 1, 2, 3, 4 if no digit is repeated?", ["12", "24", "48", "64"], "24"),
+    Q("q134", 5, "The product of two consecutive positive whole numbers is 342. What is their sum?", ["35", "37", "39", "41"], "37"),
+    Q("q135", 5, "If a + b = 10 and ab = 21, what is a² + b²?", ["42", "58", "79", "100"], "58"),
+    Q("q136", 5, "A tank is filled by pipe A in 6 hours and emptied by pipe B in 9 hours. If both are open, how long does it take to fill the tank?", ["15 hours", "18 hours", "3.6 hours", "24 hours"], "18 hours"),
+    Q("q137", 5, "How many prime numbers are there between 1 and 30?", ["8", "9", "10", "11"], "10"),
+    Q("q138", 5, "What is the remainder when 2 raised to the power 50 is divided by 7?", ["1", "2", "4", "6"], "4"),
+    Q("q139", 5, "From 5 boys and 4 girls, how many different committees of 3 people can be formed with exactly 2 girls?", ["20", "24", "30", "36"], "30"),
+    Q("q140", 5, "A sum of money doubles itself in 8 years at simple interest. In how many years will it become 4 times itself?", ["16", "20", "24", "32"], "24"),
 ]
 
 QUESTIONS_BY_ID = {q["id"]: q for q in QUESTION_BANK}
 QUESTIONS_PER_TEST = 12
 
 
-def select_questions(target_level, count=QUESTIONS_PER_TEST, avoid_ids=(), rng=random):
+def select_questions(target_level, count=QUESTIONS_PER_TEST, seen_ids=(), rng=random):
     """
-    Pick `count` random questions that suit `target_level`, ordered easiest -> hardest.
+    Pick `count` questions for a test, ordered easiest -> hardest. Never repeats within a test.
 
-    - Questions whose level is close to the target are far more likely to be chosen.
-    - Questions in `avoid_ids` (seen in the user's recent tests) are made ~20x less likely,
-      so repeats only happen when there's no fresh question left at that difficulty.
-    Weighted random sampling without replacement (Efraimidis-Spirakis).
+    `seen_ids` = question ids the user has already answered, most recent first.
+    1. Questions the user has NEVER seen come first, chosen at random with a strong
+       preference for levels near `target_level`.
+    2. Only if fewer than `count` unseen questions are close enough in difficulty, the
+       gap is filled with the ones seen longest ago (so repeats happen only when the
+       user has used up the questions for their level).
     """
-    avoid = set(avoid_ids)
+    seen_rank = {qid: rank for rank, qid in enumerate(seen_ids)}  # 0 = seen most recently
 
-    def key(q):
-        weight = math.exp(-((q["level"] - target_level) ** 2) / (2 * 0.6 ** 2))
-        if q["id"] in avoid:
-            weight *= 0.05
-        weight = max(weight, 1e-12)
-        return math.log(1.0 - rng.random()) / weight  # larger (closer to 0) = more likely
+    def closeness(q):
+        return math.exp(-((q["level"] - target_level) ** 2) / (2 * 0.6 ** 2))
 
-    chosen = sorted(QUESTION_BANK, key=key, reverse=True)[:count]
+    near = [q for q in QUESTION_BANK if abs(q["level"] - target_level) <= 1.25]
+    unseen = [q for q in near if q["id"] not in seen_rank]
+    # weighted random order (Efraimidis-Spirakis)
+    unseen.sort(key=lambda q: math.log(1.0 - rng.random()) / max(closeness(q), 1e-12), reverse=True)
+    chosen = unseen[:count]
+
+    if len(chosen) < count:
+        seen_near = sorted((q for q in near if q["id"] in seen_rank), key=lambda q: -seen_rank[q["id"]])
+        chosen += seen_near[: count - len(chosen)]
+    if len(chosen) < count:  # tiny safety net: widen to the whole bank
+        rest = [q for q in QUESTION_BANK if q not in chosen]
+        rest.sort(key=lambda q: (q["id"] in seen_rank, abs(q["level"] - target_level)))
+        chosen += rest[: count - len(chosen)]
     return sorted(chosen, key=lambda q: (q["level"], rng.random()))

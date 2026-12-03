@@ -4,16 +4,16 @@
 <div class="narrow">
   <div class="card">
     <p class="eyebrow">Step 1 of 2</p>
-    <h1>How old are you?</h1>
+    <h1>Select your age group</h1>
     <p class="muted">Your age decides how hard the questions are, and your score is compared with people of your age.</p>
 
     <form method="post" novalidate>
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-      <div class="field{% if form.age.errors %} has-error{% endif %}">
-        <label for="{{ form.age.id_for_label }}">{{ form.age.label }}</label>
-        {{ form.age }}
-        {% for error in form.age.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      <div class="field{% if form.group.errors %} has-error{% endif %}">
+        <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+        {{ form.group }}
+        {% for error in form.group.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
       </div>
       <button type="submit" class="btn btn-large btn-block">Start test</button>
     </form>
@@ -29,7 +29,7 @@
     <ul class="rules">
       <li>{{ question_count }} questions, {{ time_limit }} minutes. It submits automatically when time runs out.</li>
       <li>Unanswered questions count as wrong.</li>
-      <li>Please enter your real age, otherwise the result means nothing.</li>
+      <li>Please choose your real age group, otherwise the result means nothing.</li>
       <li>Work alone, without a calculator or search.</li>
     </ul>
   </div>

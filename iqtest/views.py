@@ -6,11 +6,12 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Max
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import AgeForm
+from .forms import AgeGroupForm
 from .models import TestAttempt
 from .questions import QUESTIONS_BY_ID, QUESTIONS_PER_TEST, select_questions
 from .scoring import (
     AGE_BANDS,
+    REPRESENTATIVE_AGE,
     ALL_GROUP_LABELS,
     BAND_DIFFICULTY,
     band_for,
@@ -45,8 +46,7 @@ def dashboard(request):
             "attempts": attempts,
             "stats": stats,
             "latest": latest,
-            "latest_group_label": ALL_GROUP_LABELS.get(latest.age_group, "") if latest else "",
-            "chart_data": chart_data,
+                        "chart_data": chart_data,
         },
     )
 
@@ -55,18 +55,17 @@ def dashboard(request):
 def test_intro(request):
     """Ask the user's age, then pick questions of the right difficulty."""
     last = request.user.attempts.first()
-    form = AgeForm(request.POST or None, initial={"age": last.age_at_test if last else None})
+    initial = {"group": last.age_group} if last and last.age_group in REPRESENTATIVE_AGE else {}
+    form = AgeGroupForm(request.POST or None, initial=initial)
 
     if request.method == "POST" and form.is_valid():
-        age = form.cleaned_data["age"]
-        # Avoid questions from the user's last 3 attempts so tests feel fresh
-        recent_ids = {
-            item.get("id")
-            for attempt in request.user.attempts.all()[:3]
-            for item in attempt.answers
-            if item.get("id")
-        }
-        questions = select_questions(band_for(age)[4], avoid_ids=recent_ids)
+        group = form.cleaned_data["group"]
+        age = REPRESENTATIVE_AGE[group]
+        # Every question this user has ever answered, most recent first — never shown again
+        seen_ids = []
+        for attempt in request.user.attempts.all():
+            seen_ids += [item["id"] for item in attempt.answers if item.get("id")]
+        questions = select_questions(band_for(age)[4], seen_ids=seen_ids)
         request.session[SESSION_TEST_KEY] = {
             "age": age,
             "question_ids": [q["id"] for q in questions],
@@ -178,7 +177,11 @@ def result(request, pk):
     return render(
         request,
         "iqtest/result.html",
-        {"attempt": attempt, "age_group_label": ALL_GROUP_LABELS.get(attempt.age_group, "")},
+        {
+            "attempt": attempt,
+            "age_group_label": ALL_GROUP_LABELS.get(attempt.age_group, ""),
+            "difficulty": BAND_DIFFICULTY.get(attempt.age_group, "Mixed"),
+        },
     )
 
 
