@@ -6,7 +6,7 @@
     <p class="eyebrow">Free puzzle test</p>
     <h1>How sharp is your brain for your age?</h1>
     <p class="lead">
-      Pick your age group, then solve 12 puzzles chosen at random from a bank of 140.
+      Pick your age group, then solve 12 puzzles chosen at random from a bank of 164.
       Younger players get easier ones, so everyone gets a fair score.
     </p>
     <div class="hero-actions">
@@ -22,16 +22,8 @@
 
   <div class="puzzle" id="puzzle" aria-label="Try one puzzle">
     <p class="puzzle-title">Try one now. What comes next?</p>
-    <div class="puzzle-seq">
-      <div class="tile">2</div><div class="tile">4</div><div class="tile">8</div><div class="tile">16</div>
-      <div class="tile tile-blank" id="blank">?</div>
-    </div>
-    <div class="puzzle-options" id="options">
-      <button type="button" data-v="24">24</button>
-      <button type="button" data-v="30">30</button>
-      <button type="button" data-v="32">32</button>
-      <button type="button" data-v="36">36</button>
-    </div>
+    <div class="puzzle-seq" id="seq"></div>
+    <div class="puzzle-options" id="options"></div>
     <p class="puzzle-note" id="note" aria-live="polite"></p>
   </div>
 </section>
@@ -56,21 +48,34 @@
 {% block scripts %}
 <script>
   (function () {
-    const blank = document.getElementById("blank");
-    const note = document.getElementById("note");
-    document.getElementById("options").addEventListener("click", function (e) {
+    // A different brain-teaser each visit
+    const PUZZLES = [
+      { seq: [3, 5, 9, 17], opts: [25, 31, 33, 35], ans: 33, why: "The gaps double: +2, +4, +8, so the next gap is +16." },
+      { seq: [2, 6, 12, 20], opts: [28, 30, 32, 36], ans: 30, why: "These are 1×2, 2×3, 3×4, 4×5. The next is 5×6." },
+      { seq: [1, 2, 6, 24], opts: [48, 96, 120, 144], ans: 120, why: "Multiply by 2, then 3, then 4. The next is ×5." },
+      { seq: [7, 10, 16, 28], opts: [40, 48, 52, 56], ans: 52, why: "The gaps are 3, 6, 12, so the next gap is 24." },
+      { seq: [1, 8, 27, 64], opts: [100, 116, 125, 128], ans: 125, why: "These are 1³, 2³, 3³, 4³. The next is 5³." },
+      { seq: [1, 1, 2, 6], opts: [12, 18, 24, 30], ans: 24, why: "Each number is the one before it times 1, 2, 3, 4." },
+    ];
+    const puzzle = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
+    const seq = document.getElementById("seq"), options = document.getElementById("options"), note = document.getElementById("note");
+    puzzle.seq.forEach(function (n) { const d = document.createElement("div"); d.className = "tile"; d.textContent = n; seq.appendChild(d); });
+    const blank = document.createElement("div"); blank.className = "tile tile-blank"; blank.textContent = "?"; seq.appendChild(blank);
+    puzzle.opts.forEach(function (n) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = n; b.textContent = n; options.appendChild(b); });
+
+    options.addEventListener("click", function (e) {
       const btn = e.target.closest("button");
       if (!btn || blank.classList.contains("solved")) return;
-      if (btn.dataset.v === "32") {
+      if (Number(btn.dataset.v) === puzzle.ans) {
         btn.classList.add("right");
-        blank.textContent = "32";
+        blank.textContent = puzzle.ans;
         blank.classList.add("solved");
-        note.textContent = "Yes! Each number doubles. Ready for 12 more?";
+        note.textContent = "Yes! " + puzzle.why;
       } else {
         btn.classList.remove("wrong");
         void btn.offsetWidth;
         btn.classList.add("wrong");
-        note.textContent = "Not quite. Look at how 2 becomes 4, and 4 becomes 8.";
+        note.textContent = "Not quite. Look at how each number changes to the next.";
       }
     });
   })();

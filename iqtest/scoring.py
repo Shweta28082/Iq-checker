@@ -23,7 +23,7 @@ AGE_BANDS = [
     ("8-11", "8–11 years", 8, 11, 2.0),
     ("12-15", "12–15 years", 12, 15, 3.0),
     ("16-19", "16–19 years", 16, 19, 3.9),
-    ("20+", "Above 19 (20+ years)", 20, MAX_AGE, 4.5),
+    ("20+", "Above 19 (20+ years)", 20, MAX_AGE, 5.6),
 ]
 # The user picks a group, not an exact age, so each group is scored as this typical age
 REPRESENTATIVE_AGE = {"8-11": 10, "12-15": 14, "16-19": 18, "20+": 30}
@@ -80,11 +80,12 @@ def expected_performance(age):
     """
     key, _label, lo, hi, _target = band_for(age)
     if key == "20+":
+        # The 20+ set is the hardest, so the expected share of correct answers is lower
         if age < 60:
-            return 0.62, 0.19
+            return 0.50, 0.19
         if age < 70:             # older adults: norms adjusted, as real IQ tests do
-            return 0.58, 0.19
-        return 0.54, 0.19
+            return 0.46, 0.19
+        return 0.42, 0.19
     return _interpolate(age, lo, hi, 0.50, 0.66), 0.18
 
 

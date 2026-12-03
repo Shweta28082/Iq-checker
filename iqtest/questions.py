@@ -1,5 +1,5 @@
 """
-Question bank: 140 questions, each with a difficulty level.
+Question bank: 164 questions, each with a difficulty level.
 
 level 1 = very easy (ages 6-8) ... level 5 = very hard (adults).
 
@@ -174,6 +174,32 @@ QUESTION_BANK = [
     Q("q138", 5, "What is the remainder when 2 raised to the power 50 is divided by 7?", ["1", "2", "4", "6"], "4"),
     Q("q139", 5, "From 5 boys and 4 girls, how many different committees of 3 people can be formed with exactly 2 girls?", ["20", "24", "30", "36"], "30"),
     Q("q140", 5, "A sum of money doubles itself in 8 years at simple interest. In how many years will it become 4 times itself?", ["16", "20", "24", "32"], "24"),
+
+    # ============ 24 hardest questions (level 5) ============
+    Q("q141", 5, "How many positive divisors does 360 have?", ["18", "20", "24", "30"], "24"),
+    Q("q142", 5, "What is the sum of the digits of 2¹⁰ × 5⁷?", ["7", "8", "10", "13"], "8"),
+    Q("q143", 5, "In how many different ways can 6 people sit around a circular table?", ["24", "120", "360", "720"], "120"),
+    Q("q144", 5, "How many zeros are at the end of 25! (25 factorial)?", ["5", "6", "7", "8"], "6"),
+    Q("q145", 5, "A boat goes 12 km/h in still water and the stream flows at 4 km/h. How long does it take to go 32 km downstream and return the same way?", ["4 hours", "5 hours", "6 hours", "8 hours"], "6 hours"),
+    Q("q146", 5, "The HCF of two numbers is 12 and their LCM is 360. If one number is 72, what is the other?", ["48", "60", "72", "90"], "60"),
+    Q("q147", 5, "Which number comes next?  1, 2, 4, 7, 12, 20, ?", ["30", "31", "32", "33"], "33"),
+    Q("q148", 5, "What is the value of 1/(1×2) + 1/(2×3) + 1/(3×4) + … + 1/(9×10)?", ["9/10", "10/11", "1", "8/9"], "9/10"),
+    Q("q149", 5, "Two fair dice are rolled. What is the probability that the sum is at least 10?", ["1/12", "1/9", "1/6", "5/36"], "1/6"),
+    Q("q150", 5, "How many different arrangements can be made using all the letters of the word BOOK?", ["6", "12", "18", "24"], "12"),
+    Q("q151", 5, "What is the angle between the hour hand and the minute hand of a clock at 4:20?", ["0°", "10°", "20°", "30°"], "10°"),
+    Q("q152", 5, "Given that log₁₀ 2 = 0.3010, how many digits does 2¹⁰⁰ have?", ["30", "31", "32", "33"], "31"),
+    Q("q153", 5, "In how many ways can 5 men and 3 women stand in a row so that no two women stand next to each other?", ["1440", "7200", "14400", "40320"], "14400"),
+    Q("q154", 5, "What is the remainder when 3¹⁰¹ is divided by 8?", ["1", "3", "5", "7"], "3"),
+    Q("q155", 5, "A man sells two articles for ₹1,500 each. On one he makes a 20% profit and on the other a 20% loss. What is the overall result?", ["No gain, no loss", "Loss of ₹125", "Profit of ₹125", "Loss of ₹250"], "Loss of ₹125"),
+    Q("q156", 5, "How many squares of all sizes are there on a standard 8 × 8 chessboard?", ["64", "144", "204", "256"], "204"),
+    Q("q157", 5, "Which number comes next?  7, 10, 16, 28, 52, ?", ["76", "92", "100", "104"], "100"),
+    Q("q158", 5, "A 200 m train running at 60 km/h crosses a 300 m train coming from the opposite direction in 10 seconds. What is the speed of the second train?", ["100 km/h", "108 km/h", "120 km/h", "140 km/h"], "120 km/h"),
+    Q("q159", 5, "What is the sum of the cubes of the roots of x² − 5x + 6 = 0?", ["30", "35", "37", "41"], "35"),
+    Q("q160", 5, "In how many ways can the letters of ABCDE be arranged so that A and B are always next to each other?", ["24", "36", "48", "60"], "48"),
+    Q("q161", 5, "What is the smallest number that leaves remainder 4 when divided by 6 and remainder 5 when divided by 7?", ["34", "40", "46", "82"], "40"),
+    Q("q162", 5, "A two-digit number is picked at random. What is the probability that it is divisible by 7?", ["1/7", "13/90", "14/90", "2/13"], "13/90"),
+    Q("q163", 5, "In how many ways can 3 identical red balls and 2 identical blue balls be arranged in a row?", ["5", "10", "20", "60"], "10"),
+    Q("q164", 5, "How many diagonals does a polygon with 12 sides have?", ["44", "48", "54", "66"], "54"),
 ]
 
 QUESTIONS_BY_ID = {q["id"]: q for q in QUESTION_BANK}
@@ -187,9 +213,9 @@ def select_questions(target_level, count=QUESTIONS_PER_TEST, seen_ids=(), rng=ra
     `seen_ids` = question ids the user has already answered, most recent first.
     1. Questions the user has NEVER seen come first, chosen at random with a strong
        preference for levels near `target_level`.
-    2. Only if fewer than `count` unseen questions are close enough in difficulty, the
-       gap is filled with the ones seen longest ago (so repeats happen only when the
-       user has used up the questions for their level).
+    2. If fewer than `count` unseen questions are close enough in difficulty, the gap is
+       filled with unseen questions from the nearest other levels.
+    3. Only when the whole bank has been used does anything repeat (oldest-seen first).
     """
     seen_rank = {qid: rank for rank, qid in enumerate(seen_ids)}  # 0 = seen most recently
 
@@ -202,6 +228,13 @@ def select_questions(target_level, count=QUESTIONS_PER_TEST, seen_ids=(), rng=ra
     unseen.sort(key=lambda q: math.log(1.0 - rng.random()) / max(closeness(q), 1e-12), reverse=True)
     chosen = unseen[:count]
 
+    if len(chosen) < count:
+        # Not enough fresh questions at this level: take fresh ones from the nearest other levels
+        # BEFORE repeating anything the user has already answered.
+        near_ids = {q["id"] for q in near}
+        far_unseen = [q for q in QUESTION_BANK if q["id"] not in seen_rank and q["id"] not in near_ids]
+        far_unseen.sort(key=lambda q: (abs(q["level"] - target_level), rng.random()))
+        chosen += far_unseen[: count - len(chosen)]
     if len(chosen) < count:
         seen_near = sorted((q for q in near if q["id"] in seen_rank), key=lambda q: -seen_rank[q["id"]])
         chosen += seen_near[: count - len(chosen)]
