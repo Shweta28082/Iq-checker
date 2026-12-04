@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Refund policy{% endblock %}
+{% block content %}
+<div class="narrow prose">
+  <h1>Refund and cancellation policy</h1>
+  <p class="muted">Last updated: December 2026</p>
+  <ul>
+    <li><strong>Payment taken but no credits added:</strong> credits are added automatically within a few minutes. If they are missing, contact us with your payment id and we will add them or refund you.</li>
+    <li><strong>Failed payments:</strong> if money left your account but the payment failed, Razorpay or your bank normally returns it within 5–7 working days.</li>
+    <li><strong>Unused packs:</strong> if you have not used any test from a pack, ask for a refund within 7 days of buying it and we will refund it to the original payment method.</li>
+    <li><strong>Used tests:</strong> a test that has started cannot be refunded, because a credit is used when it starts.</li>
+    <li><strong>Cancellation:</strong> there is no subscription, so there is nothing to cancel. You only pay when you buy a pack.</li>
+  </ul>
+  <p>Refunds are processed to the original payment method and may take 5–7 working days to show up.</p>
+  <p>Contact us{% if support_email %} at <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %} to ask.</p>
+</div>
+{% endblock %}

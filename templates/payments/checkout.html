@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pay{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <h1>{{ pack.tests }} tests for ₹{{ pack.price }}</h1>
+    <p class="muted" id="status">Opening the secure Razorpay window…</p>
+    <button type="button" class="btn btn-large btn-block" id="payBtn">Pay ₹{{ pack.price }}</button>
+    <p class="muted small"><a href="{% url 'pricing' %}">Back to packs</a></p>
+  </div>
+</div>
+
+<form method="post" action="{% url 'verify_payment' %}" id="verifyForm" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="razorpay_order_id" id="f_order">
+  <input type="hidden" name="razorpay_payment_id" id="f_payment">
+  <input type="hidden" name="razorpay_signature" id="f_sig">
+</form>
+{{ options|json_script:"rzp-options" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  (function () {
+    var options = JSON.parse(document.getElementById("rzp-options").textContent);
+    var status = document.getElementById("status");
+    options.handler = function (resp) {
+      status.textContent = "Confirming your payment…";
+      document.getElementById("f_order").value = resp.razorpay_order_id;
+      document.getElementById("f_payment").value = resp.razorpay_payment_id;
+      document.getElementById("f_sig").value = resp.razorpay_signature;
+      document.getElementById("verifyForm").submit();
+    };
+    options.modal = { ondismiss: function () { status.textContent = "Payment window closed. Press the button to try again."; } };
+    function open() {
+      var rzp = new Razorpay(options);
+      rzp.on("payment.failed", function (r) {
+        status.textContent = "Payment failed" + (r.error && r.error.description ? ": " + r.error.description : "") + ". You can try again.";
+      });
+      rzp.open();
+    }
+    document.getElementById("payBtn").addEventListener("click", open);
+    if (window.Razorpay) open(); else status.textContent = "Could not load Razorpay. Check your connection and press the button.";
+  })();
+</script>
+{% endblock %}

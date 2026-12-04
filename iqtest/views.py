@@ -4,7 +4,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Max
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+
+from payments.credits import balance, spend_credit
 
 from .forms import AgeGroupForm
 from .models import TestAttempt
@@ -25,6 +28,21 @@ SESSION_TEST_KEY = "iq_test"
 
 def home(request):
     return render(request, "iqtest/home.html")
+
+
+def legal_page(template):
+    def view(request):
+        return render(request, template)
+    return view
+
+
+def ads_txt(request):
+    """Google AdSense checks this file to confirm the site is allowed to show your ads."""
+    client = settings.ADSENSE_CLIENT
+    if not client.startswith("ca-pub-"):
+        return HttpResponse("", content_type="text/plain")
+    line = f"google.com, pub-{client[len('ca-pub-'):]}, DIRECT, f08c47fec0942fa0\n"
+    return HttpResponse(line, content_type="text/plain")
 
 
 @login_required
@@ -61,6 +79,9 @@ def test_intro(request):
     if request.method == "POST" and form.is_valid():
         group = form.cleaned_data["group"]
         age = REPRESENTATIVE_AGE[group]
+        if not spend_credit(request.user):
+            messages.info(request, "You've used your free test. Pick a pack to keep going.")
+            return redirect("pricing")
         # Every question this user has ever answered, most recent first — never shown again
         seen_ids = []
         for attempt in request.user.attempts.all():
@@ -85,6 +106,7 @@ def test_intro(request):
             "bands": bands,
             "question_count": QUESTIONS_PER_TEST,
             "time_limit": settings.IQ_TEST_TIME_LIMIT_MINUTES,
+            "tests_left": balance(request.user) if settings.PAYMENTS_ENABLED and not request.user.is_staff else None,
         },
     )
 

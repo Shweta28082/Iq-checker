@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Buy tests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Test packs</p>
+    <h1>Get more tests</h1>
+    <p class="muted">
+      {% if enabled %}You have <strong>{{ balance }}</strong> test{{ balance|pluralize }} left.
+      Every new account gets {{ free_tests }} free. A test is 12 questions and never repeats one you've seen.
+      {% else %}Everything is free right now. Paid packs are not switched on yet.{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if enabled %}
+<div class="packs">
+  {% for p in packs %}
+  <form method="post" action="{% url 'checkout' %}" class="card pack">
+    {% csrf_token %}
+    <input type="hidden" name="pack" value="{{ p.key }}">
+    {% if p.badge %}<span class="pack-badge">{{ p.badge }}</span>{% endif %}
+    <h2>{{ p.tests }} tests</h2>
+    <p class="pack-price">₹{{ p.price }}</p>
+    <p class="muted">About ₹{{ p.price|floatformat:0 }} for {{ p.tests }}. Ads are turned off once you buy.</p>
+    <button type="submit" class="btn btn-large btn-block">Pay with Razorpay</button>
+  </form>
+  {% endfor %}
+</div>
+<p class="muted small">Pay by UPI, card or net banking. Payments are handled by Razorpay, and we never see your card details.
+  See our <a href="{% url 'refunds' %}">refund policy</a>.</p>
+{% endif %}
+{% endblock %}

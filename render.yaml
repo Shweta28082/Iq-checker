@@ -36,3 +36,17 @@ services:
       # "True" shows the OTP on screen (demo only, insecure). Keep "False" for real users.
       - key: OTP_DEMO_MODE
         value: "False"
+      # Payments (Razorpay) and ads (Google AdSense). Leave empty for a fully free, ad-free site.
+      # Set the values in Render -> Environment (see README). Never put secrets in this file.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: ADSENSE_CLIENT
+        sync: false
+      - key: ADSENSE_SLOT
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false

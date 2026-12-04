@@ -330,3 +330,16 @@ select.input { appearance: none; cursor: pointer; padding-right: 2.4rem;
 .theme-toggle .icon-sun { display: none; }
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* ---- Test packs, credits, ads, legal pages ---- */
+.packs { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 1.5rem 0; }
+.pack { position: relative; display: flex; flex-direction: column; gap: .4rem; }
+.pack h2 { margin: 0; }
+.pack-price { font-family: "Fredoka", sans-serif; font-size: 2.4rem; font-weight: 700; margin: 0; }
+.pack-badge { position: absolute; top: -.8rem; right: 1rem; background: var(--sun, #ffc83d); color: #1d1a4b; border: var(--border); border-radius: 999px; padding: .15rem .7rem; font-weight: 700; font-size: .8rem; }
+.credit-chip { background: var(--sky-soft); border: var(--border); border-radius: 999px; padding: .2rem .7rem; font-weight: 700; font-size: .85rem; white-space: nowrap; }
+.ad-box { margin: 2rem auto; max-width: 970px; min-height: 90px; text-align: center; }
+.footer-links { margin-top: .5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.prose h2 { margin-top: 1.6rem; }
+.prose li { margin-bottom: .6rem; }
+.small { font-size: .85rem; }

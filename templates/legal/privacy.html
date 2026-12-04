@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy{% endblock %}
+{% block content %}
+<div class="narrow prose">
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated: December 2026</p>
+  <h2>What we collect</h2>
+  <p>Your name, your WhatsApp number or email address (used to log you in with a one-time code), the age group you pick for each test, your answers and your scores. We do not ask for or store card or bank details. Payments are handled by Razorpay.</p>
+  <h2>How we use it</h2>
+  <p>To log you in, to run and score your tests, to show your private dashboard, and to process and record your payments. Your results are visible only to you when you are logged in.</p>
+  <h2>Advertising and cookies</h2>
+  <p>This site may show ads from Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can manage this at <a href="https://adssettings.google.com" rel="noopener">Google Ad Settings</a>. People who have bought a test pack see no ads. We also use a session cookie to keep you logged in and a local setting to remember light or dark mode.</p>
+  <h2>Who else sees data</h2>
+  <p>Razorpay (payments), our message and email providers (to deliver login codes), our hosting provider, and Google (ads). We do not sell your personal data.</p>
+  <h2>Your choices</h2>
+  <p>You can delete any test result from your dashboard. To have your account and data removed, contact us{% if support_email %} at <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.</p>
+</div>
+{% endblock %}

@@ -124,6 +124,31 @@ EMAIL_FROM=you@gmail.com
 local development. **Never enable it for real users** — anyone could log in with anyone's number.
 If you deploy with `WHATSAPP_PROVIDER=console` and demo mode off, codes appear only in Render's **Logs** tab.
 
+## Payments (Razorpay test packs) and ads (Google AdSense)
+
+**How it works:** every new account gets `FREE_TESTS` (default 1) free test. After that each test uses one credit,
+and users buy packs (default 5 tests for Rs 99, 10 for Rs 179; change with `PACK5_PRICE` / `PACK10_PRICE`
+or edit `TEST_PACKS` in `iqproject/settings.py`). Credits are only added after the payment signature is verified on
+the server, and only once, even if the browser confirmation and the webhook both arrive. Prices always come from the
+server. If no Razorpay keys are set, payments stay off and the site is free with no limit.
+
+**Razorpay setup**
+1. Sign up at https://razorpay.com and finish KYC to go live. Test mode works straight away.
+2. Dashboard -> Account & Settings -> API Keys -> generate a key. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Render -> Environment.
+3. Dashboard -> Account & Settings -> Webhooks -> add `https://<your-site>/payments/webhook/`, choose the
+   `payment.captured` and `order.paid` events, make up a secret, and set it as `RAZORPAY_WEBHOOK_SECRET`.
+4. Razorpay checks that your site shows Terms, Privacy, Refund and Contact pages. They are at `/terms/`, `/privacy/`,
+   `/refunds/` and `/contact/`. Set `SUPPORT_EMAIL` so the contact details show, and have the wording checked
+   for your business before you go live.
+5. Test with the `rzp_test_` keys and Razorpay's test cards/UPI before using live keys.
+
+**AdSense setup**
+1. Apply at https://adsense.google.com with your site's address. Approval needs a real domain, some content and the policy pages above.
+   A `*.onrender.com` address is usually not accepted, so buy a domain first.
+2. Set `ADSENSE_CLIENT` (looks like `ca-pub-1234567890123456`). The site serves `/ads.txt` for you.
+3. Optionally create a display ad unit and set `ADSENSE_SLOT` to its id to place fixed banners on the home, dashboard and result pages.
+   Ads never load on the test page, and nobody who has bought a pack sees them.
+
 ## Run the tests
 ```bash
 python manage.py test
@@ -169,6 +194,7 @@ iq_checker/
 │   ├── whatsapp.py       # Twilio / Meta / console senders
 │   ├── emailer.py        # Brevo / SMTP / console email senders
 │   └── otp.py            # code generation, expiry, attempts, rate limits
+├── payments/             # test credits, Razorpay checkout + webhook
 ├── iqtest/
 │   ├── questions.py      # question bank per age group  ← edit/add questions here
 │   ├── scoring.py        # age norms & IQ formula        ← tweak scoring here

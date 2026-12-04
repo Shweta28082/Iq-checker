@@ -5,6 +5,7 @@
   <div class="card">
     <p class="eyebrow">Step 1 of 2</p>
     <h1>Select your age group</h1>
+    {% if tests_left is not None %}<p class="muted"><strong>{{ tests_left }}</strong> test{{ tests_left|pluralize }} left. Starting a test uses one. <a href="{% url 'pricing' %}">Buy more</a></p>{% endif %}
     <p class="muted">Your age decides how hard the questions are, and your score is compared with people of your age.</p>
 
     <form method="post" novalidate>

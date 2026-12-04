@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     # Project apps
     "accounts",
     "iqtest",
+    "payments",
 ]
 
 MIDDLEWARE = [
@@ -75,6 +76,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "payments.context.site_extras",
             ],
         },
     },
@@ -181,3 +183,26 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "loggers": {"accounts": {"handlers": ["console"], "level": "INFO"}},
 }
+
+# ---------------------------------------------------------------- Payments (Razorpay)
+# Get the keys at https://dashboard.razorpay.com -> Account & Settings -> API Keys.
+# Leave them empty to keep the whole site free (no limit on tests, no payment pages).
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
+RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
+PAYMENTS_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
+# Every new account gets this many tests free; after that a test costs one credit
+FREE_TESTS = int(os.environ.get("FREE_TESTS", "1"))
+# Prices are in rupees and are set here on the server, never taken from the browser
+TEST_PACKS = [
+    {"key": "pack5", "tests": 5, "price": int(os.environ.get("PACK5_PRICE", "99"))},
+    {"key": "pack10", "tests": 10, "price": int(os.environ.get("PACK10_PRICE", "179")), "badge": "Best value"},
+]
+BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "IQ Checker")
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")
+
+# ---------------------------------------------------------------- Google AdSense
+# ADSENSE_CLIENT looks like ca-pub-1234567890123456. Leave empty to show no ads.
+ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "").strip()
+# Optional: the ad unit id (data-ad-slot) for the fixed banner boxes. Without it, only Auto ads run.
+ADSENSE_SLOT = os.environ.get("ADSENSE_SLOT", "").strip()

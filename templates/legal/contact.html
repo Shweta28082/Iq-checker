@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="narrow prose">
+  <h1>Contact us</h1>
+  {% if support_email %}
+    <p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> for help with login codes, payments, refunds or removing your data. Please include the email or number on your account and, for payments, the payment id.</p>
+  {% else %}
+    <p>Contact details will be added here soon.</p>
+  {% endif %}
+</div>
+{% endblock %}
