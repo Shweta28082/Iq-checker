@@ -80,8 +80,11 @@ def checkout(request):
 
 
 @login_required
-@require_POST
 def verify(request):
+    if request.method != "POST":
+        # Someone opened this address directly (reload, back button): nothing to confirm here
+        messages.info(request, "If you just paid, your tests will show up here in a moment.")
+        return redirect("test_intro")
     order_id = request.POST.get("razorpay_order_id", "")
     payment_id = request.POST.get("razorpay_payment_id", "")
     signature = request.POST.get("razorpay_signature", "")
