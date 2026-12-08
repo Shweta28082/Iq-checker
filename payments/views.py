@@ -1,11 +1,13 @@
 import json
 import logging
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
@@ -20,8 +22,28 @@ def _packs():
     return [{**p, "paise": int(p["price"]) * 100} for p in settings.TEST_PACKS]
 
 
+def reconcile(user):
+    """Add tests for orders Razorpay says were paid, even if the confirmation never reached us."""
+    if not settings.PAYMENTS_ENABLED:
+        return 0
+    since = timezone.now() - timedelta(days=2)
+    added = 0
+    for payment in Payment.objects.filter(user=user, status=Payment.CREATED, created_at__gte=since)[:5]:
+        try:
+            found = razorpay.captured_payment_for_order(payment.razorpay_order_id)
+        except razorpay.RazorpayError:
+            logger.exception("Could not check order %s", payment.razorpay_order_id)
+            continue
+        if found and found.get("amount") == payment.amount_paise and mark_paid(payment.pk, found["id"]):
+            added += payment.tests
+    return added
+
+
 @login_required
 def pricing(request):
+    added = reconcile(request.user)
+    if added:
+        messages.success(request, f"Payment received. {added} tests added to your account.")
     return render(
         request,
         "payments/pricing.html",
@@ -83,7 +105,11 @@ def checkout(request):
 def verify(request):
     if request.method != "POST":
         # Someone opened this address directly (reload, back button): nothing to confirm here
-        messages.info(request, "If you just paid, your tests will show up here in a moment.")
+        added = reconcile(request.user)
+        if added:
+            messages.success(request, f"Payment received. {added} tests added to your account.")
+        else:
+            messages.info(request, "If you just paid, your tests will show up in a moment.")
         return redirect("test_intro")
     order_id = request.POST.get("razorpay_order_id", "")
     payment_id = request.POST.get("razorpay_payment_id", "")

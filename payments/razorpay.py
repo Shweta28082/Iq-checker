@@ -64,3 +64,24 @@ def verify_webhook_signature(raw_body, signature):
         return False
     expected = _hmac_hex(settings.RAZORPAY_WEBHOOK_SECRET, raw_body)
     return hmac.compare_digest(expected, signature)
+
+
+def captured_payment_for_order(order_id):
+    """Ask Razorpay whether an order has a captured payment. Returns its payment dict or None."""
+    token = base64.b64encode(f"{settings.RAZORPAY_KEY_ID}:{settings.RAZORPAY_KEY_SECRET}".encode()).decode()
+    req = urllib.request.Request(
+        f"{API_URL}/{order_id}/payments",
+        headers={"Authorization": f"Basic {token}"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        raise RazorpayError(f"Razorpay API error {exc.code}: {exc.read().decode(errors='replace')[:300]}") from exc
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        raise RazorpayError(f"Could not reach Razorpay: {exc}") from exc
+    for item in data.get("items", []):
+        if item.get("status") == "captured":
+            return item
+    return None

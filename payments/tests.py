@@ -126,6 +126,25 @@ class FlowTests(TestCase):
         self._hook("order_9", 100)  # wrong amount
         self.assertEqual(balance(self.user), 1)
 
+    def test_lost_confirmation_is_recovered_from_razorpay(self):
+        self._order()
+        paid = {"id": "pay_r", "amount": 9900, "status": "captured"}
+        with mock.patch("payments.views.razorpay.captured_payment_for_order", return_value=paid):
+            self.client.get(reverse("pricing"))
+            self.client.get(reverse("pricing"))  # a second visit must not add again
+        self.assertEqual(balance(self.user), 6)
+
+    def test_unpaid_order_is_not_credited_by_reconcile(self):
+        self._order()
+        with mock.patch("payments.views.razorpay.captured_payment_for_order", return_value=None):
+            self.client.get(reverse("pricing"))
+        self.assertEqual(balance(self.user), 1)
+
+    def test_visiting_verify_page_directly_redirects(self):
+        with mock.patch("payments.views.razorpay.captured_payment_for_order", return_value=None):
+            r = self.client.get(reverse("verify_payment"))
+        self.assertRedirects(r, reverse("test_intro"), fetch_redirect_response=False)
+
     def test_pages_need_login(self):
         self.client.logout()
         self.assertEqual(self.client.get(reverse("pricing")).status_code, 302)
