@@ -11,11 +11,9 @@ from django.views.decorators.http import require_POST
 
 from payments.credits import balance, spend_credit
 
-from .forms import AgeGroupForm
 from .models import TestAttempt
 from .questions import QUESTIONS_BY_ID, QUESTIONS_PER_TEST, select_questions
 from .scoring import (
-    AGE_BANDS,
     REPRESENTATIVE_AGE,
     ALL_GROUP_LABELS,
     BAND_DIFFICULTY,
@@ -25,6 +23,7 @@ from .scoring import (
 )
 
 # The test in progress lives in the session: {"age", "question_ids", "started_at"}
+TEST_GROUP = "20+"  # one level for everyone: the hardest, adult set
 SESSION_TEST_KEY = "iq_test"
 
 
@@ -73,14 +72,9 @@ def dashboard(request):
 
 @login_required
 def test_intro(request):
-    """Ask the user's age, then pick questions of the right difficulty."""
-    last = request.user.attempts.first()
-    initial = {"group": last.age_group} if last and last.age_group in REPRESENTATIVE_AGE else {}
-    form = AgeGroupForm(request.POST or None, initial=initial)
-
-    if request.method == "POST" and form.is_valid():
-        group = form.cleaned_data["group"]
-        age = REPRESENTATIVE_AGE[group]
+    """Show the rules, then start a test. Everyone takes the same (adult, 20+) level."""
+    if request.method == "POST":
+        age = REPRESENTATIVE_AGE[TEST_GROUP]
         if not spend_credit(request.user):
             messages.info(request, "You've used your free test. Pick a pack to keep going.")
             return redirect("pricing")
@@ -96,16 +90,10 @@ def test_intro(request):
         }
         return redirect("take_test")
 
-    bands = [
-        {"label": label, "difficulty": BAND_DIFFICULTY[key]}
-        for key, label, *_ in AGE_BANDS
-    ]
     return render(
         request,
         "iqtest/test_intro.html",
         {
-            "form": form,
-            "bands": bands,
             "question_count": QUESTIONS_PER_TEST,
             "time_limit": settings.IQ_TEST_TIME_LIMIT_MINUTES,
             "tests_left": balance(request.user) if settings.PAYMENTS_ENABLED and not request.user.is_staff else None,

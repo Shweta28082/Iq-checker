@@ -3,34 +3,19 @@
 {% block content %}
 <div class="narrow">
   <div class="card">
-    <p class="eyebrow">Step 1 of 2</p>
-    <h1>Select your age group</h1>
+    <h1>Ready for the test?</h1>
     {% if tests_left is not None %}<p class="muted"><strong>{{ tests_left }}</strong> test{{ tests_left|pluralize }} left. Starting a test uses one. <a href="{% url 'pricing' %}">Buy more</a></p>{% endif %}
-    <p class="muted">Your age decides how hard the questions are, and your score is compared with people of your age.</p>
+    <p class="muted">These are hard puzzles meant for adults. Your score is compared with typical adult results.</p>
 
-    <form method="post" novalidate>
+    <form method="post">
       {% csrf_token %}
-      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-      <div class="field{% if form.group.errors %} has-error{% endif %}">
-        <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
-        {{ form.group }}
-        {% for error in form.group.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-      </div>
       <button type="submit" class="btn btn-large btn-block">Start test</button>
     </form>
-
-    <h3>How difficulty works</h3>
-    <ul class="info-list">
-      {% for b in bands %}
-        <li><span>{{ b.label }}</span><strong>{{ b.difficulty }}</strong></li>
-      {% endfor %}
-    </ul>
 
     <h3>Rules</h3>
     <ul class="rules">
       <li>{{ question_count }} questions, {{ time_limit }} minutes. It submits automatically when time runs out.</li>
       <li>Unanswered questions count as wrong.</li>
-      <li>Please choose your real age group, otherwise the result means nothing.</li>
       <li>Work alone, without a calculator or search.</li>
     </ul>
   </div>

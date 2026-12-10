@@ -35,28 +35,23 @@ class AgeFlowTests(TestCase):
         self.client.post(reverse("take_test"), {f"q_{i}": QUESTIONS_BY_ID[i]["answer"] for i in ids})
         return ids
 
-    def test_dropdown_has_four_groups(self):
+    def test_no_age_dropdown_and_start_works_without_a_group(self):
         r = self.client.get(reverse("test_intro"))
-        for label in ("8–11 years", "12–15 years", "16–19 years", "Above 19"):
-            self.assertContains(r, label)
-        self.assertContains(r, "<select")
+        self.assertNotContains(r, "<select")
+        self.assertContains(r, "Start test")
+        self.assertRedirects(self.client.post(reverse("test_intro")), reverse("take_test"), fetch_redirect_response=False)
 
-    def test_group_asked_before_test(self):
+    def test_everyone_gets_the_hard_adult_set(self):
+        self.client.post(reverse("test_intro"))
+        ids = self.client.session["iq_test"]["question_ids"]
+        self.assertEqual(self.client.session["iq_test"]["age"], 30)
+        self.assertGreater(sum(QUESTIONS_BY_ID[i]["level"] for i in ids) / len(ids), 4.5)
+
+    def test_take_test_without_starting_goes_to_intro(self):
         self.assertRedirects(self.client.get(reverse("take_test")), reverse("test_intro"))
-        self.assertEqual(self.start("").status_code, 200)
-        self.assertEqual(self.start("5-7").status_code, 200)
-        self.assertRedirects(self.start("20+"), reverse("take_test"))
-
-    def test_difficulty_grows_with_group(self):
-        def avg(group):
-            self.start(group)
-            ids = self.client.session["iq_test"]["question_ids"]
-            return sum(QUESTIONS_BY_ID[i]["level"] for i in ids) / len(ids)
-        a, b, c, d = avg("8-11"), avg("12-15"), avg("16-19"), avg("20+")
-        self.assertTrue(a < b < c < d, (a, b, c, d))
 
     def test_answers_are_saved_as_you_go_and_scored_when_time_runs_out(self):
-        self.start("8-11")
+        self.start("20+")
         ids = self.client.session["iq_test"]["question_ids"]
         right = {i: QUESTIONS_BY_ID[i]["answer"] for i in ids[:5]}
         r = self.client.post(reverse("save_answers"), {"answers": json.dumps(right)})
@@ -67,20 +62,20 @@ class AgeFlowTests(TestCase):
         self.assertEqual(attempt.score, 5)
 
     def test_saved_answers_come_back_ticked_after_reload(self):
-        self.start("8-11")
+        self.start("20+")
         ids = self.client.session["iq_test"]["question_ids"]
         self.client.post(reverse("save_answers"), {"answers": json.dumps({ids[0]: 0})})
         self.assertContains(self.client.get(reverse("take_test")), "checked")
 
     def test_save_ignores_unknown_questions_and_bad_options(self):
-        self.start("8-11")
+        self.start("20+")
         ids = self.client.session["iq_test"]["question_ids"]
         bad = {"q999999": 0, ids[0]: 99, ids[1]: "x", ids[2]: 1}
         self.client.post(reverse("save_answers"), {"answers": json.dumps(bad)})
         self.assertEqual(self.client.session["iq_test"]["answers"], {ids[2]: 1})
 
     def test_posted_answer_beats_saved_one(self):
-        self.start("8-11")
+        self.start("20+")
         ids = self.client.session["iq_test"]["question_ids"]
         right = QUESTIONS_BY_ID[ids[0]]["answer"]
         wrong = (right + 1) % len(QUESTIONS_BY_ID[ids[0]]["options"])
@@ -89,11 +84,11 @@ class AgeFlowTests(TestCase):
         self.assertEqual(TestAttempt.objects.get().score, 1)
 
     def test_submit_saves_result(self):
-        self.start("8-11")
+        self.start("20+")
         self.finish()
         attempt = TestAttempt.objects.get()
-        self.assertEqual((attempt.score, attempt.age_group), (12, "8-11"))
-        self.assertEqual(attempt.age_group_label, "8–11 years")
+        self.assertEqual((attempt.score, attempt.age_group), (12, "20+"))
+        self.assertEqual(attempt.age_group_label, "Above 19 (20+ years)")
         self.assertEqual(self.client.get(reverse("result", args=[attempt.pk])).status_code, 200)
 
     def test_no_question_repeats_across_tests(self):
