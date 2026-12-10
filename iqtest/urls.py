@@ -12,6 +12,7 @@ urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
     path("test/", views.test_intro, name="test_intro"),
     path("test/start/", views.take_test, name="take_test"),
+    path("test/save/", views.save_answers, name="save_answers"),
     path("result/<int:pk>/", views.result, name="result"),
     path("result/<int:pk>/delete/", views.delete_attempt, name="delete_attempt"),
 ]

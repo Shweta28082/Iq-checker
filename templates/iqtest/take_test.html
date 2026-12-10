@@ -7,7 +7,7 @@
     <div class="test-bar-top">
       <div>
         <strong>{{ age_group_label }} · {{ difficulty }}</strong>
-        <span class="muted"> · <span id="answered">0</span> of {{ questions|length }} answered</span>
+        <span class="muted"> · <span id="answered">{{ answered_count }}</span> of {{ questions|length }} answered</span>
       </div>
       <div class="timer" id="timer" data-seconds="{{ time_limit_seconds }}">--:--</div>
     </div>
@@ -20,9 +20,9 @@
       <fieldset class="card question">
         <legend><span class="q-num">Q{{ forloop.counter }}</span> {{ q.text }}</legend>
         <div class="options">
-          {% for idx, option in q.options %}
+          {% for idx, option, checked in q.options %}
             <label class="option">
-              <input type="radio" name="q_{{ q.id }}" value="{{ idx }}">
+              <input type="radio" name="q_{{ q.id }}" value="{{ idx }}"{% if checked %} checked{% endif %}>
               <span>{{ option }}</span>
             </label>
           {% endfor %}
@@ -47,12 +47,30 @@
     return new Set([...form.querySelectorAll("input[type=radio]:checked")].map(i => i.name)).size;
   }
   const fill = document.getElementById("progressFill");
-  form.addEventListener("change", () => {
+  function showProgress() {
     const n = countAnswered();
     answeredEl.textContent = n;
     fill.style.width = (100 * n / total) + "%";
     fill.parentElement.setAttribute("aria-valuenow", n);
-  });
+  }
+  // Every change is saved on the server, so a reload or a sleeping phone loses nothing
+  const saveUrl = "{% url 'save_answers' %}";
+  const csrf = form.querySelector("input[name=csrfmiddlewaretoken]").value;
+  function saveAnswers() {
+    const answers = {};
+    form.querySelectorAll("input[type=radio]:checked").forEach(i => { answers[i.name.slice(2)] = parseInt(i.value, 10); });
+    try {
+      fetch(saveUrl, {
+        method: "POST", keepalive: true, credentials: "same-origin",
+        headers: { "X-CSRFToken": csrf, "Content-Type": "application/x-www-form-urlencoded" },
+        body: "answers=" + encodeURIComponent(JSON.stringify(answers)),
+      });
+    } catch (e) {}
+  }
+  form.addEventListener("change", () => { showProgress(); saveAnswers(); });
+  showProgress();
+  // If the phone or browser was asleep, save once more when the tab comes back or is closed
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveAnswers(); });
 
   function tick() {
     const m = Math.floor(remaining / 60), s = remaining % 60;

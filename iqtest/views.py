@@ -1,11 +1,13 @@
+import json
 import time
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Max
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from payments.credits import balance, spend_credit
 
@@ -125,11 +127,17 @@ def take_test(request):
         request.session.pop(SESSION_TEST_KEY, None)
         return redirect("test_intro")
 
+    saved = test.get("answers") or {}
+
     if request.method == "POST":
         correct = 0
         review = []
         for q in questions:
             raw = request.POST.get(f"q_{q['id']}")
+            if raw in (None, ""):
+                # Nothing came with the form (for example the page was reloaded after time ran out):
+                # use the answer that was saved as the user clicked
+                raw = saved.get(q["id"])
             try:
                 chosen = int(raw)
             except (TypeError, ValueError):
@@ -176,7 +184,11 @@ def take_test(request):
 
     # Correct answers are never sent to the browser
     display_questions = [
-        {"id": q["id"], "text": q["text"], "options": list(enumerate(q["options"]))}
+        {
+            "id": q["id"],
+            "text": q["text"],
+            "options": [(i, text, saved.get(q["id"]) == i) for i, text in enumerate(q["options"])],
+        }
         for q in questions
     ]
     return render(
@@ -188,8 +200,33 @@ def take_test(request):
             "age_group_label": band_label,
             "difficulty": BAND_DIFFICULTY[band_key],
             "time_limit_seconds": remaining,
+            "answered_count": sum(1 for q in questions if q["id"] in saved),
         },
     )
+
+
+@login_required
+@require_POST
+def save_answers(request):
+    """Called by the test page whenever an answer changes, so progress is never lost."""
+    test = request.session.get(SESSION_TEST_KEY)
+    if not test:
+        return HttpResponse(status=204)
+    try:
+        incoming = json.loads(request.POST.get("answers", "{}"))
+        assert isinstance(incoming, dict)
+    except (ValueError, AssertionError):
+        return HttpResponseBadRequest("bad answers")
+    clean = {}
+    for qid, idx in incoming.items():
+        q = QUESTIONS_BY_ID.get(qid)
+        if q is None or qid not in test.get("question_ids", []):
+            continue
+        if isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(q["options"]):
+            clean[qid] = idx
+    test["answers"] = clean  # the page always sends ALL its answers, so the latest call is complete
+    request.session[SESSION_TEST_KEY] = test
+    return HttpResponse(status=204)
 
 
 @login_required
