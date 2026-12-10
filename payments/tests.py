@@ -75,6 +75,13 @@ class FlowTests(TestCase):
         p = Payment.objects.get(razorpay_order_id="order_abc")
         self.assertEqual((p.tests, p.amount_paise, p.status), (5, 9900, "created"))
 
+    def test_checkout_sends_no_phone_unless_profile_has_one(self):
+        with mock.patch("payments.views.razorpay.create_order", return_value={"id": "order_p"}):
+            r = self.client.post(reverse("checkout"), {"pack": "pack5"})
+        options = r.context["options"]
+        self.assertEqual(options["prefill"]["contact"], "")
+        self.assertIs(options["remember_customer"], False)
+
     def test_unknown_pack_rejected(self):
         r = self.client.post(reverse("checkout"), {"pack": "free_forever"})
         self.assertEqual(r.status_code, 400)

@@ -97,6 +97,8 @@ def checkout(request):
             "contact": getattr(getattr(request.user, "profile", None), "phone", "") or "",
         },
         "theme": {"color": "#5b4bff"},
+        # Don't let Razorpay remember or show a number saved on this browser from earlier payments
+        "remember_customer": False,
     }
     return render(request, "payments/checkout.html", {"pack": pack, "options": options})
 
