@@ -24,18 +24,19 @@ services:
         value: 2
       - key: PYTHON_VERSION
         value: 3.12.8
+      # These three are set in Render -> Environment and are NOT overwritten by this file.
       # WhatsApp OTP — change "console" to "twilio" or "meta" and add that
       # provider's keys in Render → Environment (see README).
       - key: WHATSAPP_PROVIDER
-        value: console
+        sync: false
       # Email OTP — change "console" to "brevo" and add BREVO_API_KEY + EMAIL_FROM (see README).
       - key: EMAIL_PROVIDER
-        value: console
+        sync: false
       - key: DEFAULT_COUNTRY_CODE
         value: "91"
       # "True" shows the OTP on screen (demo only, insecure). Keep "False" for real users.
       - key: OTP_DEMO_MODE
-        value: "False"
+        sync: false
       # Payments (Razorpay) and ads (Google AdSense). Leave empty for a fully free, ad-free site.
       # Set the values in Render -> Environment (see README). Never put secrets in this file.
       - key: RAZORPAY_KEY_ID
