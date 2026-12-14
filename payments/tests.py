@@ -15,6 +15,7 @@ SECRET = "test_secret"
 WEBHOOK = "hook_secret"
 ON = dict(
     PAYMENTS_ENABLED=True,
+    API_CHECKOUT_ENABLED=True,
     RAZORPAY_KEY_ID="rzp_test_x",
     RAZORPAY_KEY_SECRET=SECRET,
     RAZORPAY_WEBHOOK_SECRET=WEBHOOK,
@@ -61,6 +62,25 @@ class FlowTests(TestCase):
         self.assertRedirects(r1, reverse("take_test"), fetch_redirect_response=False)
         r2 = self.client.post(reverse("test_intro"), data)
         self.assertRedirects(r2, reverse("pricing"), fetch_redirect_response=False)
+
+    def test_pricing_page_shows_razorpay_buttons_for_packs_with_a_button_id(self):
+        packs = [
+            {"key": "pack5", "tests": 5, "price": 99, "button_id": "pl_TEST99"},
+            {"key": "pack10", "tests": 10, "price": 179, "button_id": "pl_TEST179"},
+        ]
+        with override_settings(TEST_PACKS=packs):
+            r = self.client.get(reverse("pricing"))
+        self.assertContains(r, 'data-payment_button_id="pl_TEST99"')
+        self.assertContains(r, 'data-payment_button_id="pl_TEST179"')
+        self.assertContains(r, "After you pay")
+        self.assertNotContains(r, "Pay with Razorpay")
+
+    def test_pack_without_button_id_uses_the_automatic_checkout(self):
+        packs = [{"key": "pack5", "tests": 5, "price": 99, "button_id": ""}]
+        with override_settings(TEST_PACKS=packs):
+            r = self.client.get(reverse("pricing"))
+        self.assertContains(r, "Pay with Razorpay")
+        self.assertNotContains(r, "payment-button.js")
 
     def test_pricing_page_lists_packs(self):
         r = self.client.get(reverse("pricing"))

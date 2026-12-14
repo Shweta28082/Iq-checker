@@ -190,13 +190,21 @@ LOGGING = {
 RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
 RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
 RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
-PAYMENTS_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
+# Razorpay Payment Buttons (Dashboard -> Payment Buttons). A pack with a button id shows that button on
+# the pricing page. Buttons cannot tell the site WHO paid, so tests are added by hand in /admin/.
+# Set an id to an empty value to use the automatic API checkout for that pack instead.
+PACK5_BUTTON_ID = os.environ.get("PACK5_BUTTON_ID", "pl_UALFu4uA330fj3").strip()
+PACK10_BUTTON_ID = os.environ.get("PACK10_BUTTON_ID", "pl_UALRT6nxoyBxNX").strip()
+API_CHECKOUT_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
+# Tests are limited (and the pricing page shown) when either way of paying is set up
+PAYMENTS_ENABLED = API_CHECKOUT_ENABLED or bool(PACK5_BUTTON_ID or PACK10_BUTTON_ID)
 # Every new account gets this many tests free; after that a test costs one credit
 FREE_TESTS = int(os.environ.get("FREE_TESTS", "1"))
-# Prices are in rupees and are set here on the server, never taken from the browser
+# Prices are in rupees and are set here on the server, never taken from the browser.
+# They must match the amounts of the Razorpay buttons.
 TEST_PACKS = [
-    {"key": "pack5", "tests": 5, "price": int(os.environ.get("PACK5_PRICE", "99"))},
-    {"key": "pack10", "tests": 10, "price": int(os.environ.get("PACK10_PRICE", "179")), "badge": "Best value"},
+    {"key": "pack5", "tests": 5, "price": int(os.environ.get("PACK5_PRICE", "99")), "button_id": PACK5_BUTTON_ID},
+    {"key": "pack10", "tests": 10, "price": int(os.environ.get("PACK10_PRICE", "179")), "badge": "Best value", "button_id": PACK10_BUTTON_ID},
 ]
 BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "IQ Checker")
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")

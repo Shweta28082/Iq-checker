@@ -24,7 +24,7 @@ def _packs():
 
 def reconcile(user):
     """Add tests for orders Razorpay says were paid, even if the confirmation never reached us."""
-    if not settings.PAYMENTS_ENABLED:
+    if not settings.API_CHECKOUT_ENABLED:
         return 0
     since = timezone.now() - timedelta(days=2)
     added = 0
@@ -51,6 +51,8 @@ def pricing(request):
             "packs": _packs(),
             "balance": balance(request.user),
             "enabled": settings.PAYMENTS_ENABLED,
+            "any_button": any(p.get("button_id") for p in _packs()),
+            "support_email": settings.SUPPORT_EMAIL,
             "free_tests": settings.FREE_TESTS,
         },
     )
@@ -59,7 +61,7 @@ def pricing(request):
 @login_required
 @require_POST
 def checkout(request):
-    if not settings.PAYMENTS_ENABLED:
+    if not settings.API_CHECKOUT_ENABLED:
         messages.error(request, "Payments are not switched on yet.")
         return redirect("pricing")
     pack = next((p for p in _packs() if p["key"] == request.POST.get("pack")), None)

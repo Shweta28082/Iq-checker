@@ -131,7 +131,15 @@ or edit `TEST_PACKS` in `iqproject/settings.py`). Credits are only added after t
 the server, and only once, even if the browser confirmation and the webhook both arrive. Prices always come from the
 server. If no Razorpay keys are set, payments stay off and the site is free with no limit.
 
-**Razorpay setup**
+**Razorpay Payment Buttons (the current setup).** The pricing page shows one Razorpay Payment Button per pack
+(`PACK5_BUTTON_ID` = Rs 99 button, `PACK10_BUTTON_ID` = Rs 179 button; the ids look like `pl_...`). A button cannot tell
+the site who paid, so after a customer pays you add their tests by hand: open `/admin/` -> **Test credits** -> find the
+user by email -> raise **Balance** by 5 or 10 -> Save. Match the customer to the payment in Razorpay -> Transactions
+(the payment shows the customer's email). The button amounts must match `PACK5_PRICE` / `PACK10_PRICE` (default 99 / 179).
+To go back to the automatic checkout (tests added by themselves), set a pack's button id variable to an empty value
+and add the Razorpay API keys below.
+
+**Razorpay setup (automatic checkout)**
 1. Sign up at https://razorpay.com and finish KYC to go live. Test mode works straight away.
 2. Dashboard -> Account & Settings -> API Keys -> generate a key. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Render -> Environment.
 3. Dashboard -> Account & Settings -> Webhooks -> add `https://<your-site>/payments/webhook/`, choose the
