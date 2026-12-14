@@ -84,7 +84,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "iqproject.wsgi.application"
 
-# Uses DATABASE_URL (PostgreSQL on Render); falls back to local SQLite.
+# Uses DATABASE_URL (PostgreSQL); falls back to local SQLite only on your own computer.
+# On Render a missing DATABASE_URL would silently use a temporary file and lose every user, so stop instead.
+if ON_RENDER and not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL is not set. Add your PostgreSQL connection string in Render -> Environment.")
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
