@@ -100,3 +100,23 @@ class AgeFlowTests(TestCase):
             self.assertFalse(seen & set(ids), "question repeated")
             seen |= set(ids)
             self.finish()
+
+
+class SiteLayoutTests(TestCase):
+    """The company site is at the root; the IQ Checker lives under /iqcheck/."""
+
+    def test_app_urls_are_under_iqcheck(self):
+        self.assertEqual(reverse("home"), "/iqcheck/")
+        self.assertEqual(reverse("login"), "/iqcheck/accounts/login/")
+        self.assertEqual(reverse("pricing"), "/iqcheck/pricing/")
+
+    def test_ads_txt_stays_at_the_root(self):
+        self.assertEqual(reverse("ads_txt_root"), "/ads.txt")
+
+    def test_iq_home_loads_under_prefix(self):
+        self.assertEqual(self.client.get("/iqcheck/").status_code, 200)
+
+    def test_root_serves_company_site(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Goodlance Solutions", b"".join(response.streaming_content))

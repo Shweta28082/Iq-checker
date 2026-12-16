@@ -142,7 +142,7 @@ and add the Razorpay API keys below.
 **Razorpay setup (automatic checkout)**
 1. Sign up at https://razorpay.com and finish KYC to go live. Test mode works straight away.
 2. Dashboard -> Account & Settings -> API Keys -> generate a key. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Render -> Environment.
-3. Dashboard -> Account & Settings -> Webhooks -> add `https://<your-site>/payments/webhook/`, choose the
+3. Dashboard -> Account & Settings -> Webhooks -> add `https://<your-site>/iqcheck/payments/webhook/`, choose the
    `payment.captured` and `order.paid` events, make up a secret, and set it as `RAZORPAY_WEBHOOK_SECRET`.
 4. Razorpay checks that your site shows Terms, Privacy, Refund and Contact pages. They are at `/terms/`, `/privacy/`,
    `/refunds/` and `/contact/`. Set `SUPPORT_EMAIL` so the contact details show, and have the wording checked
@@ -217,3 +217,14 @@ iq_checker/
 - **Change norms:** `expected_performance()` in `iqtest/scoring.py`.
 
 *Disclaimer: this is for fun/learning. It is not a standardised or clinical IQ assessment.*
+
+
+## Site layout (company site + IQ Checker)
+
+- `https://goodlance.solutions/` is the company website. Its files live in `company_site/`
+  (`index.html`, `style.css`, `script.js`, `assets/`, `services/`) and are served at the site
+  root by WhiteNoise (`WHITENOISE_ROOT`). Add or replace files there and push.
+- `https://goodlance.solutions/iqcheck/` is the IQ Checker (login, tests, pricing, admin at
+  `/iqcheck/admin/`). All its URLs come from `iqproject/urls.py`.
+- `/ads.txt` stays at the root because Google looks for it there.
+- The Razorpay webhook URL is `https://<your-site>/iqcheck/payments/webhook/`.

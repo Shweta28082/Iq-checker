@@ -63,6 +63,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# The company website lives in company_site/ and is served at the site root
+# (/, /style.css, /assets/..., /services/...). The IQ Checker app is under /iqcheck/.
+WHITENOISE_ROOT = BASE_DIR / "company_site"
+WHITENOISE_INDEX_FILE = True
+
 ROOT_URLCONF = "iqproject.urls"
 
 TEMPLATES = [
