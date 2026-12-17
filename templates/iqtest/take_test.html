@@ -6,7 +6,7 @@
   <div class="test-bar card">
     <div class="test-bar-top">
       <div>
-        <strong>{{ age_group_label }} · {{ difficulty }}</strong>
+        <strong>{{ difficulty }}</strong>
         <span class="muted"> · <span id="answered">{{ answered_count }}</span> of {{ questions|length }} answered</span>
       </div>
       <div class="timer" id="timer" data-seconds="{{ time_limit_seconds }}">--:--</div>
@@ -54,7 +54,7 @@
     fill.parentElement.setAttribute("aria-valuenow", n);
   }
   // Every change is saved on the server, so a reload or a sleeping phone loses nothing
-  const saveUrl = "{% url 'save_answers' %}";
+  const saveUrl = "{% url 'save_answers' token=order.token %}";
   const csrf = form.querySelector("input[name=csrfmiddlewaretoken]").value;
   function saveAnswers() {
     const answers = {};

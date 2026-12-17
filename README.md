@@ -1,23 +1,23 @@
 # IQ Checker (Django)
 
-An age-adjusted IQ test web app with sign-up, login, private results and a personal dashboard for each user.
+A paid, pay-per-test IQ puzzle site. No accounts: a visitor pays, gets a private test link by email,
+takes the test, and gets the score and every answer by email.
 
-## Features
-- **Passwordless login by WhatsApp OR email** – sign up and log in with a 6-digit code sent to
-  your WhatsApp or your email (tabs on the login/sign-up pages). Users can add and verify the other
-  one on their Profile page, then log in with either. Codes are hashed, expire after 5 minutes,
-  allow 5 wrong tries, and are rate-limited (60 s resend, 5 per hour).
-- **One level for everyone** – every test uses the hardest (adult, 20+) question set: 12 questions drawn at random
-  from a bank of 334, never repeating a question you have already seen. Old results keep their age-group labels.
-- **Age-adjusted IQ** – your score is compared with what's typical for your exact age and converted
-  to the standard IQ scale (mean 100, SD 15). See `iqtest/scoring.py`.
-- **Results only when logged in** – every test/result/dashboard page requires login, and a user can
-  only ever open their own results (other users' result URLs return 404).
-- **Individual dashboard** – latest, best and average IQ, number of tests, a chart of IQ over time,
-  full history with answer review, and delete option.
-- 15-minute timer with auto-submit, answer review after each test, profile editing, admin panel.
+## How it works
+1. **Home** (`/iqcheck/`): the price is shown for the visitor's country, worked out from their IP address.
+2. **Pay** (`/iqcheck/pay/`): the visitor enters an email and a phone number, then pays.
+   - **India:** 99 rupees through Razorpay (UPI, cards, netbanking).
+   - **Everywhere else:** 2.99 US dollars through PayPal.
+   There is no free test, no login and no packs. Every test is paid.
+3. **Test link:** once the payment is confirmed the site emails a private link (`/iqcheck/t/<token>/`).
+   The visitor can also start straight away. The link works for one test and can be reopened if the browser closes.
+4. **Test:** 12 very hard questions in 15 minutes, answers saved as they click, auto-submit when time runs out.
+   Questions never repeat for the same email address.
+5. **Result:** shown on a private page (`/iqcheck/r/<token>/`) and emailed with every answer reviewed.
 
-## Setup
+The company website (Goodlance Solutions) is at the site root; the IQ Checker lives under `/iqcheck/`.
+
+## Setup (local)
 
 ```bash
 # 1. Go into the project folder
@@ -43,52 +43,28 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ → Sign up → Take the test → see your result and dashboard.
+Open http://127.0.0.1:8000/iqcheck/. Locally, emails are printed in the terminal (console mode). To try a
+payment, set the Razorpay test keys, or set `FORCE_COUNTRY=US` plus the PayPal sandbox keys.
 
-Locally, WhatsApp sending is in **console mode**: no message is sent; the code appears on the page
-(yellow box) and in the terminal, so you can test without any WhatsApp account.
+## Environment variables
+| Variable | What it does |
+|---|---|
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys. Without them nobody in India can pay. |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret of the Razorpay webhook (see below). |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | PayPal app credentials. Without them nobody outside India can pay. |
+| `PAYPAL_MODE` | `live` (default) or `sandbox` for testing. |
+| `PRICE_INR`, `PRICE_USD` | Prices. Defaults `99` and `2.99`. |
+| `FORCE_COUNTRY` | Pretend every visitor is in this country, e.g. `IN` or `US`. For testing only. |
+| `SITE_URL` | Public address used in emails. Default `https://goodlance.solutions`. |
+| `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` | Email sending (below). |
+| `SUPPORT_EMAIL`, `BUSINESS_NAME` | Shown on the contact page and in emails. |
+| `ADSENSE_CLIENT`, `ADSENSE_SLOT` | Google ads (below). |
+| `EXTRA_ALLOWED_HOSTS` | Your domains, comma-separated, e.g. `goodlance.solutions,www.goodlance.solutions`. |
 
-> Admin accounts made with `createsuperuser` log in with a password at `/admin/`. After that
-> they're also logged in on the site; they'll be asked for a date of birth on first visit.
+## Email setup (test link and results)
 
-## WhatsApp OTP setup
-
-Choose a provider with the `WHATSAPP_PROVIDER` environment variable (on Render: service → **Environment**).
-
-### Option A — Twilio (easiest for testing)
-1. Sign up at https://www.twilio.com and open **Messaging → Try it out → Send a WhatsApp message**.
-2. Every phone that will log in must first join the sandbox: send the shown `join <word>` message
-   on WhatsApp to the sandbox number (+1 415 523 8886).
-3. Set these environment variables:
-   ```
-   WHATSAPP_PROVIDER=twilio
-   TWILIO_ACCOUNT_SID=ACxxxxxxxx...
-   TWILIO_AUTH_TOKEN=xxxxxxxx...
-   TWILIO_WHATSAPP_FROM=+14155238886
-   ```
-4. For real users (not sandbox), register your own WhatsApp sender in Twilio, create an
-   **authentication template** in Content Template Builder with `{{1}}` for the code, and set
-   `TWILIO_CONTENT_SID=HX...` and `TWILIO_WHATSAPP_FROM=<your number>`.
-
-### Option B — Meta WhatsApp Cloud API (direct, no middleman)
-1. At https://developers.facebook.com create an app → add **WhatsApp**. You get a test number and can
-   message up to 5 verified recipient numbers for free.
-2. In WhatsApp Manager create a message template, category **Authentication**, with a
-   **Copy code** button, and wait for approval.
-3. Create a permanent access token (Business Settings → System users). The temporary token on the
-   API setup page expires after 24 hours.
-4. Set:
-   ```
-   WHATSAPP_PROVIDER=meta
-   META_WHATSAPP_TOKEN=EAAG...
-   META_PHONE_NUMBER_ID=1234567890
-   META_TEMPLATE_NAME=your_template_name
-   META_TEMPLATE_LANGUAGE=en_US
-   ```
-
-## Email OTP setup
-
-Choose with the `EMAIL_PROVIDER` environment variable. Default `console` prints the code in the logs.
+Choose with the `EMAIL_PROVIDER` environment variable. Default `console` prints emails in the logs, so **nobody receives
+their test link or result until you set `brevo`** (or `smtp`).
 
 > Render's **free** plan blocks normal email sending (SMTP ports 25/465/587), so on Render use
 > **Brevo**, which sends through a web API instead.
@@ -118,43 +94,35 @@ EMAIL_HOST_PASSWORD=<Gmail App Password>
 EMAIL_FROM=you@gmail.com
 ```
 
-### Demo mode
-`OTP_DEMO_MODE=True` shows the code on screen instead of needing WhatsApp. It's on automatically for
-local development. **Never enable it for real users** — anyone could log in with anyone's number.
-If you deploy with `WHATSAPP_PROVIDER=console` and demo mode off, codes appear only in Render's **Logs** tab.
 
-## Payments (Razorpay test packs) and ads (Google AdSense)
+## Payments
 
-**How it works:** every new account gets `FREE_TESTS` (default 1) free test. After that each test uses one credit,
-and users buy packs (default 5 tests for Rs 99, 10 for Rs 179; change with `PACK5_PRICE` / `PACK10_PRICE`
-or edit `TEST_PACKS` in `iqproject/settings.py`). Credits are only added after the payment signature is verified on
-the server, and only once, even if the browser confirmation and the webhook both arrive. Prices always come from the
-server. If no Razorpay keys are set, payments stay off and the site is free with no limit.
-
-**Razorpay Payment Buttons (the current setup).** The pricing page shows one Razorpay Payment Button per pack
-(`PACK5_BUTTON_ID` = Rs 99 button, `PACK10_BUTTON_ID` = Rs 179 button; the ids look like `pl_...`). A button cannot tell
-the site who paid, so after a customer pays you add their tests by hand: open `/admin/` -> **Test credits** -> find the
-user by email -> raise **Balance** by 5 or 10 -> Save. Match the customer to the payment in Razorpay -> Transactions
-(the payment shows the customer's email). The button amounts must match `PACK5_PRICE` / `PACK10_PRICE` (default 99 / 179).
-To go back to the automatic checkout (tests added by themselves), set a pack's button id variable to an empty value
-and add the Razorpay API keys below.
-
-**Razorpay setup (automatic checkout)**
+**Razorpay (India).** The site creates an order for the fixed price, opens Razorpay Checkout, then checks the payment
+signature on the server before releasing the test. The webhook is a safety net for people who close the tab.
 1. Sign up at https://razorpay.com and finish KYC to go live. Test mode works straight away.
-2. Dashboard -> Account & Settings -> API Keys -> generate a key. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Render -> Environment.
+2. Dashboard -> Account & Settings -> API Keys -> generate a key. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
 3. Dashboard -> Account & Settings -> Webhooks -> add `https://<your-site>/iqcheck/payments/webhook/`, choose the
    `payment.captured` and `order.paid` events, make up a secret, and set it as `RAZORPAY_WEBHOOK_SECRET`.
-4. Razorpay checks that your site shows Terms, Privacy, Refund and Contact pages. They are at `/terms/`, `/privacy/`,
-   `/refunds/` and `/contact/`. Set `SUPPORT_EMAIL` so the contact details show, and have the wording checked
-   for your business before you go live.
-5. Test with the `rzp_test_` keys and Razorpay's test cards/UPI before using live keys.
+4. Test with the `rzp_test_` keys and Razorpay's test cards before using live keys.
 
-**AdSense setup**
-1. Apply at https://adsense.google.com with your site's address. Approval needs a real domain, some content and the policy pages above.
-   A `*.onrender.com` address is usually not accepted, so buy a domain first.
+**PayPal (outside India).** The site creates the PayPal order at the fixed price, and after the buyer approves it the
+SERVER captures the money and checks the amount. A PayPal button pasted on a page cannot do this check, which is why the
+site uses PayPal's API instead.
+1. Go to https://developer.paypal.com -> Apps & Credentials, create an app (use **Sandbox** first, then **Live**).
+2. Copy its Client ID and Secret into `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`. Set `PAYPAL_MODE=sandbox` while testing.
+
+**If a customer paid but got no link:** open `/iqcheck/admin/` -> **Test orders**, find them by email, check the payment in
+Razorpay or PayPal, then select the order and run **Mark as paid and email the test link**.
+
+**Pages Razorpay and Google want:** Terms, Privacy, Refunds and Contact are at `/iqcheck/terms/`, `/iqcheck/privacy/`,
+`/iqcheck/refunds/` and `/iqcheck/contact/`. They are plain starter wording, so have them checked for your business.
+The Razorpay-hosted "Payment Button" success page for other Goodlance payments is `/payment-success.html`.
+
+## Google AdSense
+1. Apply at https://adsense.google.com with your domain. Approval needs a real domain, some content and the policy pages.
 2. Set `ADSENSE_CLIENT` (looks like `ca-pub-1234567890123456`). The site serves `/ads.txt` for you.
-3. Optionally create a display ad unit and set `ADSENSE_SLOT` to its id to place fixed banners on the home, dashboard and result pages.
-   Ads never load on the test page, and nobody who has bought a pack sees them.
+3. Optionally create a display ad unit and set `ADSENSE_SLOT` to place banners on the home and result pages.
+   Ads never load on the payment pages or the test page.
 
 ## Run the tests
 ```bash
@@ -192,39 +160,33 @@ Every `git push` to `main` redeploys automatically.
 - *Bad Request (400)* on a custom domain → add it to `EXTRA_ALLOWED_HOSTS` env var (comma-separated).
 - Build fails → open the service's **Logs** tab; the error is near the bottom.
 
+
 ## Project structure
 ```
 iq_checker/
 ├── manage.py
 ├── iqproject/            # settings & root URLs
-├── accounts/             # OTP sign-up/login by WhatsApp or email, profile
-│   ├── whatsapp.py       # Twilio / Meta / console senders
-│   ├── emailer.py        # Brevo / SMTP / console email senders
-│   └── otp.py            # code generation, expiry, attempts, rate limits
-├── payments/             # test credits, Razorpay checkout + webhook
+├── company_site/         # the Goodlance company website, served at the site root
+├── accounts/             # leftover models from the old login version (kept so old data stays)
+├── payments/             # TestOrder, country detection, Razorpay + PayPal, order status, admin
 ├── iqtest/
-│   ├── questions.py      # question bank per age group  ← edit/add questions here
-│   ├── scoring.py        # age norms & IQ formula        ← tweak scoring here
-│   ├── models.py         # TestAttempt (saved results)
-│   └── views.py          # dashboard, test, result
+│   ├── questions.py      # question bank  <- edit/add questions here
+│   ├── scoring.py        # IQ formula     <- tweak scoring here
+│   ├── emailer.py        # test-link and result emails (Brevo / SMTP / console)
+│   └── views.py          # home, test, result
 ├── templates/            # HTML pages
 └── static/css/style.css  # styling
 ```
 
 ## Customising
 - **Add questions:** append `Q("q423", level 1-5, "text", [options], "correct option")` to `iqtest/questions.py`.
+- **Change the price:** `PRICE_INR` / `PRICE_USD` (the pay and terms pages follow automatically).
 - **Change time limit:** `IQ_TEST_TIME_LIMIT_MINUTES` in `iqproject/settings.py`.
-- **Change norms:** `expected_performance()` in `iqtest/scoring.py`.
-
-*Disclaimer: this is for fun/learning. It is not a standardised or clinical IQ assessment.*
-
+- **Change the company site:** edit the files in `company_site/` and push; Render redeploys.
 
 ## Site layout (company site + IQ Checker)
-
-- `https://goodlance.solutions/` is the company website. Its files live in `company_site/`
-  (`index.html`, `style.css`, `script.js`, `assets/`, `services/`) and are served at the site
-  root by WhiteNoise (`WHITENOISE_ROOT`). Add or replace files there and push.
-- `https://goodlance.solutions/iqcheck/` is the IQ Checker (login, tests, pricing, admin at
-  `/iqcheck/admin/`). All its URLs come from `iqproject/urls.py`.
+- `https://goodlance.solutions/` is the company website (files in `company_site/`, served by WhiteNoise via `WHITENOISE_ROOT`).
+- `https://goodlance.solutions/iqcheck/` is the IQ Checker; admin is at `/iqcheck/admin/`. URLs come from `iqproject/urls.py`.
 - `/ads.txt` stays at the root because Google looks for it there.
-- The Razorpay webhook URL is `https://<your-site>/iqcheck/payments/webhook/`.
+
+*Disclaimer: this is for fun/learning. It is not a standardised or clinical IQ assessment.*

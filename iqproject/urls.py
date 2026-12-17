@@ -7,7 +7,6 @@ from iqtest import views as iqtest_views
 # The whole IQ Checker app lives under /iqcheck/.
 iqcheck_patterns = [
     path("admin/", admin.site.urls),
-    path("accounts/", include("accounts.urls")),
     path("", include("payments.urls")),
     path("", include("iqtest.urls")),
 ]

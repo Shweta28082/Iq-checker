@@ -129,10 +129,6 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Authentication redirects
-LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "dashboard"
-LOGOUT_REDIRECT_URL = "home"
 
 # IQ test settings
 IQ_TEST_TIME_LIMIT_MINUTES = 15
@@ -194,26 +190,32 @@ LOGGING = {
 
 # ---------------------------------------------------------------- Payments (Razorpay)
 # Get the keys at https://dashboard.razorpay.com -> Account & Settings -> API Keys.
-# Leave them empty to keep the whole site free (no limit on tests, no payment pages).
+# Without them, visitors in India cannot pay, so nobody in India can take a test.
 RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
 RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
 RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
-# Razorpay Payment Buttons (Dashboard -> Payment Buttons). A pack with a button id shows that button on
-# the pricing page. Buttons cannot tell the site WHO paid, so tests are added by hand in /admin/.
-# Set an id to an empty value to use the automatic API checkout for that pack instead.
-PACK5_BUTTON_ID = os.environ.get("PACK5_BUTTON_ID", "pl_UALFu4uA330fj3").strip()
-PACK10_BUTTON_ID = os.environ.get("PACK10_BUTTON_ID", "pl_UALRT6nxoyBxNX").strip()
 API_CHECKOUT_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
-# Tests are limited (and the pricing page shown) when either way of paying is set up
-PAYMENTS_ENABLED = API_CHECKOUT_ENABLED or bool(PACK5_BUTTON_ID or PACK10_BUTTON_ID)
-# Every new account gets this many tests free; after that a test costs one credit
-FREE_TESTS = int(os.environ.get("FREE_TESTS", "1"))
-# Prices are in rupees and are set here on the server, never taken from the browser.
-# They must match the amounts of the Razorpay buttons.
-TEST_PACKS = [
-    {"key": "pack5", "tests": 5, "price": int(os.environ.get("PACK5_PRICE", "99")), "button_id": PACK5_BUTTON_ID},
-    {"key": "pack10", "tests": 10, "price": int(os.environ.get("PACK10_PRICE", "179")), "badge": "Best value", "button_id": PACK10_BUTTON_ID},
-]
+
+# ---------------------------------------------------------------- Price per test
+# Every test is paid, there is no free test and no pack. Visitors in India pay in rupees through
+# Razorpay; everyone else pays in US dollars through PayPal. Prices live here on the server and are
+# never taken from the browser.
+PRICE_INR = int(os.environ.get("PRICE_INR", "99"))
+PRICE_USD = os.environ.get("PRICE_USD", "2.99").strip()
+
+# ---------------------------------------------------------------- PayPal (visitors outside India)
+# Create an app at https://developer.paypal.com -> Apps & Credentials, and copy its Client ID and Secret.
+# PAYPAL_MODE is "sandbox" while testing and "live" for real payments.
+PAYPAL_CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
+PAYPAL_CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET", "").strip()
+PAYPAL_MODE = os.environ.get("PAYPAL_MODE", "live").strip().lower()
+PAYPAL_ENABLED = bool(PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET)
+
+# ---------------------------------------------------------------- Where is the visitor? (price by country)
+# The country comes from the visitor's IP address. Set FORCE_COUNTRY (for example "IN" or "US") to test.
+FORCE_COUNTRY = os.environ.get("FORCE_COUNTRY", "").strip().upper()
+# The public address of the site, used for the links in emails
+SITE_URL = os.environ.get("SITE_URL", "https://goodlance.solutions").strip().rstrip("/")
 BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "IQ Checker")
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")
 

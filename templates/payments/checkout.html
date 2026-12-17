@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Pay{% endblock %}
+{% block adsense %}{% endblock %}
 {% block content %}
 <div class="narrow">
   <div class="card">
-    <h1>{{ pack.tests }} tests for ₹{{ pack.price }}</h1>
-    <p class="muted" id="status">Opening the secure Razorpay window…</p>
-    <button type="button" class="btn btn-large btn-block" id="payBtn">Pay ₹{{ pack.price }}</button>
-    <p class="muted small"><a href="{% url 'pricing' %}">Back to packs</a></p>
+    <h1>IQ test for {{ price.display }}</h1>
+    <p class="muted" id="status">Opening the secure Razorpay window&hellip;</p>
+    <button type="button" class="btn btn-large btn-block" id="payBtn">Pay {{ price.display }}</button>
+    <p class="muted small">Already paid? <a href="{% url 'order_status' token=order.token %}">Check my payment</a></p>
   </div>
 </div>
 
-<form method="post" action="{% url 'verify_payment' %}" id="verifyForm" hidden>
+<form method="post" action="{% url 'razorpay_confirm' %}" id="verifyForm" hidden>
   {% csrf_token %}
   <input type="hidden" name="razorpay_order_id" id="f_order">
   <input type="hidden" name="razorpay_payment_id" id="f_payment">

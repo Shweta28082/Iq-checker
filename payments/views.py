@@ -1,139 +1,154 @@
 import json
 import logging
-from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseBadRequest
-from django.shortcuts import redirect, render
-from django.utils import timezone
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import razorpay
-from .credits import balance, mark_paid
-from .models import Payment
+from . import geo, orders, paypal, razorpay
+from .forms import PayForm
+from .models import TestOrder
 
 logger = logging.getLogger(__name__)
 
 
-def _packs():
-    return [{**p, "paise": int(p["price"]) * 100} for p in settings.TEST_PACKS]
+def pay(request):
+    """Ask for email and phone, then open the payment for this visitor's country."""
+    region = geo.region(request)
+    price = orders.price_for(region)
+    ready = orders.provider_ready(price["provider"])
+    form = PayForm(request.POST or None)
 
-
-def reconcile(user):
-    """Add tests for orders Razorpay says were paid, even if the confirmation never reached us."""
-    if not settings.API_CHECKOUT_ENABLED:
-        return 0
-    since = timezone.now() - timedelta(days=2)
-    added = 0
-    for payment in Payment.objects.filter(user=user, status=Payment.CREATED, created_at__gte=since)[:5]:
+    if request.method == "POST" and ready and form.is_valid():
+        order = orders.create_order(form.cleaned_data["email"], form.cleaned_data["phone"], price)
+        if order.provider == TestOrder.PAYPAL:
+            return render(
+                request,
+                "payments/paypal.html",
+                {"order": order, "price": price, "client_id": settings.PAYPAL_CLIENT_ID},
+            )
         try:
-            found = razorpay.captured_payment_for_order(payment.razorpay_order_id)
+            created = razorpay.create_order(
+                order.amount_minor, receipt=str(order.token), notes={"token": str(order.token)}
+            )
         except razorpay.RazorpayError:
-            logger.exception("Could not check order %s", payment.razorpay_order_id)
-            continue
-        if found and found.get("amount") == payment.amount_paise and mark_paid(payment.pk, found["id"]):
-            added += payment.tests
-    return added
-
-
-@login_required
-def pricing(request):
-    added = reconcile(request.user)
-    if added:
-        messages.success(request, f"Payment received. {added} tests added to your account.")
-    return render(
-        request,
-        "payments/pricing.html",
-        {
-            "packs": _packs(),
-            "balance": balance(request.user),
-            "enabled": settings.PAYMENTS_ENABLED,
-            "any_button": any(p.get("button_id") for p in _packs()),
-            "support_email": settings.SUPPORT_EMAIL,
-            "free_tests": settings.FREE_TESTS,
-        },
-    )
-
-
-@login_required
-@require_POST
-def checkout(request):
-    if not settings.API_CHECKOUT_ENABLED:
-        messages.error(request, "Payments are not switched on yet.")
-        return redirect("pricing")
-    pack = next((p for p in _packs() if p["key"] == request.POST.get("pack")), None)
-    if pack is None:
-        return HttpResponseBadRequest("Unknown pack")
-    try:
-        order = razorpay.create_order(
-            pack["paise"],
-            receipt=f"u{request.user.pk}-{pack['key']}",
-            notes={"user_id": str(request.user.pk), "pack": pack["key"]},
-        )
-    except razorpay.RazorpayError:
-        logger.exception("Could not create Razorpay order")
-        messages.error(request, "We couldn't start the payment. Please try again in a minute.")
-        return redirect("pricing")
-
-    # The price comes from OUR server settings, never from the browser
-    Payment.objects.create(
-        user=request.user,
-        pack_key=pack["key"],
-        tests=pack["tests"],
-        amount_paise=pack["paise"],
-        razorpay_order_id=order["id"],
-    )
-    options = {
-        "key": settings.RAZORPAY_KEY_ID,
-        "amount": pack["paise"],
-        "currency": "INR",
-        "name": settings.BUSINESS_NAME,
-        "description": f"{pack['tests']} IQ tests",
-        "order_id": order["id"],
-        "prefill": {
-            "name": request.user.first_name,
-            "email": request.user.email,
-            "contact": getattr(getattr(request.user, "profile", None), "phone", "") or "",
-        },
-        "theme": {"color": "#5b4bff"},
-        # Don't let Razorpay remember or show a number saved on this browser from earlier payments
-        "remember_customer": False,
-    }
-    return render(request, "payments/checkout.html", {"pack": pack, "options": options})
-
-
-@login_required
-def verify(request):
-    if request.method != "POST":
-        # Someone opened this address directly (reload, back button): nothing to confirm here
-        added = reconcile(request.user)
-        if added:
-            messages.success(request, f"Payment received. {added} tests added to your account.")
+            logger.exception("Could not create Razorpay order")
+            order.delete()
+            messages.error(request, "We couldn't start the payment. Please try again in a minute.")
         else:
-            messages.info(request, "If you just paid, your tests will show up in a moment.")
-        return redirect("test_intro")
+            order.provider_order_id = created["id"]
+            order.save(update_fields=["provider_order_id"])
+            options = {
+                "key": settings.RAZORPAY_KEY_ID,
+                "amount": order.amount_minor,
+                "currency": order.currency,
+                "name": settings.BUSINESS_NAME,
+                "description": "IQ test",
+                "order_id": created["id"],
+                "prefill": {"email": order.email, "contact": order.phone},
+                "theme": {"color": "#5b4bff"},
+                "remember_customer": False,
+            }
+            return render(request, "payments/checkout.html", {"order": order, "price": price, "options": options})
+
+    return render(request, "payments/pay.html", {"form": form, "price": price, "ready": ready, "region": region})
+
+
+def _reconcile(order):
+    """If Razorpay says this order was paid but the confirmation never reached us, settle it now."""
+    if order.status == TestOrder.PAID or order.provider != TestOrder.RAZORPAY or not order.provider_order_id:
+        return
+    if not settings.API_CHECKOUT_ENABLED:
+        return
+    try:
+        found = razorpay.captured_payment_for_order(order.provider_order_id)
+    except razorpay.RazorpayError:
+        logger.exception("Could not check order %s", order.provider_order_id)
+        return
+    if found and found.get("amount") == order.amount_minor and found.get("currency", "INR") == order.currency:
+        orders.mark_paid(order.pk, found["id"])
+        order.refresh_from_db()
+
+
+def order_status(request, token):
+    """Where visitors land when we aren't sure yet whether they paid."""
+    order = get_object_or_404(TestOrder, token=token)
+    _reconcile(order)
+    if order.status == TestOrder.PAID:
+        return redirect("start_test", token=order.token)
+    return render(request, "payments/status.html", {"order": order, "support_email": settings.SUPPORT_EMAIL})
+
+
+@require_POST
+def razorpay_confirm(request):
+    """The browser tells us Razorpay took the payment; we check the signature before believing it."""
     order_id = request.POST.get("razorpay_order_id", "")
     payment_id = request.POST.get("razorpay_payment_id", "")
     signature = request.POST.get("razorpay_signature", "")
-    payment = Payment.objects.filter(user=request.user, razorpay_order_id=order_id).first()
-    if payment is None or not razorpay.verify_payment_signature(order_id, payment_id, signature):
-        logger.warning("Payment verification failed for order %r user %s", order_id, request.user.pk)
-        messages.error(request, "We couldn't confirm that payment. If money was taken, it will be added automatically, or contact support.")
-        return redirect("pricing")
-    if mark_paid(payment.pk, payment_id):
-        messages.success(request, f"Payment received. {payment.tests} tests added to your account.")
-    else:
-        messages.info(request, "That payment was already added to your account.")
-    return redirect("test_intro")
+    order = TestOrder.objects.filter(provider=TestOrder.RAZORPAY, provider_order_id=order_id).first()
+    if order is None:
+        messages.error(request, "We couldn't find that payment. If money was taken, contact support.")
+        return redirect("pay")
+    if not razorpay.verify_payment_signature(order_id, payment_id, signature):
+        logger.warning("Payment verification failed for order %r", order_id)
+        return redirect("order_status", token=order.token)  # asks Razorpay directly before giving up
+    orders.mark_paid(order.pk, payment_id)
+    return redirect("start_test", token=order.token)
+
+
+def _json_error(message, status=400):
+    return JsonResponse({"error": message}, status=status)
+
+
+@require_POST
+def paypal_create(request, token):
+    """Create the PayPal order for this test (the price comes from our server)."""
+    order = get_object_or_404(TestOrder, token=token, provider=TestOrder.PAYPAL)
+    if order.status == TestOrder.PAID:
+        return _json_error("This test is already paid.")
+    if not settings.PAYPAL_ENABLED:
+        return _json_error("PayPal is not set up yet.", 503)
+    if order.provider_order_id:
+        return JsonResponse({"id": order.provider_order_id})
+    try:
+        created = paypal.create_order(order)
+    except paypal.PayPalError:
+        logger.exception("Could not create PayPal order")
+        return _json_error("We couldn't start the payment. Please try again in a minute.", 502)
+    order.provider_order_id = created["id"]
+    order.save(update_fields=["provider_order_id"])
+    return JsonResponse({"id": created["id"]})
+
+
+@require_POST
+def paypal_capture(request, token):
+    """Take the money, check the amount, and unlock the test. Nothing from the browser is trusted."""
+    order = get_object_or_404(TestOrder, token=token, provider=TestOrder.PAYPAL)
+    if order.status == TestOrder.PAID:
+        return JsonResponse({"redirect": reverse("start_test", args=[order.token])})
+    if not order.provider_order_id or request.POST.get("order_id") != order.provider_order_id:
+        return _json_error("This payment does not match your order.")
+    try:
+        data = paypal.capture_order(order.provider_order_id)
+    except paypal.PayPalError:
+        logger.exception("Could not capture PayPal order %s", order.provider_order_id)
+        return _json_error("We couldn't confirm the payment. If money was taken, we will email your test link.", 502)
+    done = paypal.completed_capture(data)
+    if done is None or done[1] != order.amount_minor or done[2] != order.currency:
+        logger.warning("PayPal capture not completed or wrong amount for order %s: %r", order.provider_order_id, done)
+        return _json_error("The payment was not completed.")
+    orders.mark_paid(order.pk, done[0])
+    return JsonResponse({"redirect": reverse("start_test", args=[order.token])})
 
 
 @csrf_exempt
 @require_POST
 def webhook(request):
-    """Razorpay calls this after a payment, so credits arrive even if the user closes the tab."""
+    """Razorpay calls this after a payment, so the test link arrives even if the visitor closes the tab."""
     if not razorpay.verify_webhook_signature(request.body, request.headers.get("X-Razorpay-Signature", "")):
         return HttpResponseBadRequest("bad signature")
     try:
@@ -144,9 +159,9 @@ def webhook(request):
         return HttpResponse("ignored")  # an event type we don't use
     if event.get("event") not in ("payment.captured", "order.paid"):
         return HttpResponse("ignored")
-    payment = Payment.objects.filter(razorpay_order_id=order_id).first()
-    if payment is None or payment.amount_paise != amount:
+    order = TestOrder.objects.filter(provider=TestOrder.RAZORPAY, provider_order_id=order_id).first()
+    if order is None or order.amount_minor != amount:
         logger.warning("Webhook for unknown order or wrong amount: %r", order_id)
         return HttpResponse("ignored")
-    mark_paid(payment.pk, payment_id)
+    orders.mark_paid(order.pk, payment_id)
     return HttpResponse("ok")

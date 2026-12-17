@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Checking your payment{% endblock %}
+{% block adsense %}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <h1>We haven't received your payment yet</h1>
+    <p class="muted">
+      If you just paid, it can take a minute to arrive. We will email your test link to <strong>{{ order.email }}</strong>
+      as soon as it does. You can also refresh this page.
+    </p>
+    <div class="actions-row">
+      <a class="btn" href="{% url 'order_status' token=order.token %}">Check again</a>
+      <a class="btn btn-ghost" href="{% url 'pay' %}">Start a new payment</a>
+    </div>
+    {% if support_email %}<p class="muted small">Money taken but no email? Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your payment id.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

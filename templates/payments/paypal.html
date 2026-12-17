@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Pay with PayPal{% endblock %}
+{% block adsense %}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <h1>IQ test for {{ price.display }}</h1>
+    <p class="muted" id="status">Pay with PayPal or a card. Your test link is emailed to {{ order.email }}.</p>
+    <div id="paypal-button-container"></div>
+    <p class="muted small">Already paid? <a href="{% url 'order_status' token=order.token %}">Check my payment</a></p>
+  </div>
+</div>
+<form hidden>{% csrf_token %}</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://www.paypal.com/sdk/js?client-id={{ client_id|urlencode }}&amp;currency={{ order.currency }}&amp;intent=capture"></script>
+<script>
+  (function () {
+    var status = document.getElementById("status");
+    var csrf = document.querySelector("input[name=csrfmiddlewaretoken]").value;
+    var createUrl = "{% url 'paypal_create' token=order.token %}";
+    var captureUrl = "{% url 'paypal_capture' token=order.token %}";
+    function post(url, body) {
+      return fetch(url, {
+        method: "POST", credentials: "same-origin",
+        headers: { "X-CSRFToken": csrf, "Content-Type": "application/x-www-form-urlencoded" },
+        body: body || "",
+      }).then(function (r) { return r.json(); });
+    }
+    if (!window.paypal) { status.textContent = "Could not load PayPal. Check your connection and reload the page."; return; }
+    paypal.Buttons({
+      createOrder: function () {
+        return post(createUrl).then(function (d) {
+          if (!d.id) { throw new Error(d.error || "Could not start the payment"); }
+          return d.id;
+        });
+      },
+      onApprove: function (data) {
+        status.textContent = "Confirming your payment…";
+        return post(captureUrl, "order_id=" + encodeURIComponent(data.orderID)).then(function (d) {
+          if (d.redirect) { window.location.href = d.redirect; }
+          else { status.textContent = d.error || "We couldn't confirm the payment."; }
+        });
+      },
+      onCancel: function () { status.textContent = "Payment cancelled. You can try again."; },
+      onError: function (err) { status.textContent = (err && err.message) || "Something went wrong. Please try again."; },
+    }).render("#paypal-button-container");
+  })();
+</script>
+{% endblock %}

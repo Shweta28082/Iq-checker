@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Payment Successful | Goodlance</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .payment-header {
+        position: sticky;
+      }
+
+      .success-main {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        padding: clamp(96px, 14vw, 150px) clamp(20px, 5vw, 72px);
+      }
+
+      .success-panel {
+        width: min(780px, 100%);
+        text-align: center;
+      }
+
+      .success-panel .eyebrow {
+        color: var(--teal);
+      }
+
+      .success-panel h1 {
+        margin: 0 auto 32px;
+        color: var(--ink);
+        font-size: clamp(2.6rem, 7vw, 5rem);
+      }
+
+      .success-panel .button {
+        width: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header is-scrolled payment-header">
+      <a class="brand" href="index.html" aria-label="Goodlance home">
+        <img src="assets/goodlance-logo-clean.png" alt="Goodlance" class="brand-logo" />
+      </a>
+    </header>
+
+    <main class="success-main" aria-labelledby="payment-success-title">
+      <section class="success-panel">
+        <p class="eyebrow">Payment successful</p>
+        <h1 id="payment-success-title">Thank you for the payment.</h1>
+        <a class="button button-primary" href="index.html">Back to home</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Goodlance Solutions. Enterprise software, support, security, and web3 development.</p>
+      <a href="index.html">Back to home</a>
+    </footer>
+  </body>
+</html>

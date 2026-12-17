@@ -3,7 +3,7 @@
 {% block content %}
 <div class="narrow">
   <div class="card result-hero">
-    <p class="eyebrow">Your age-adjusted IQ</p>
+    <p class="eyebrow">Your IQ score</p>
     <div class="iq-number">{{ attempt.iq_score }}</div>
     <div class="badge">{{ attempt.category }}</div>
     <p class="lead">{{ attempt.category_description }}</p>
@@ -16,14 +16,14 @@
       <span class="stat-sub">{{ attempt.percentage }}%</span>
     </div>
     <div class="card stat">
-      <span class="stat-label">Age group</span>
-      <span class="stat-value stat-value-sm">{{ age_group_label }}</span>
-      <span class="stat-sub">Difficulty: {{ difficulty }}</span>
+      <span class="stat-label">Difficulty</span>
+      <span class="stat-value stat-value-sm">{{ difficulty }}</span>
+      <span class="stat-sub">Adult level</span>
     </div>
     <div class="card stat">
       <span class="stat-label">Time taken</span>
       <span class="stat-value">{{ attempt.time_taken_display }}</span>
-      <span class="stat-sub">{{ attempt.created_at|date:"d M Y, H:i" }}</span>
+      <span class="stat-sub">{{ attempt.submitted_at|date:"d M Y, H:i" }}</span>
     </div>
   </div>
 
@@ -31,7 +31,7 @@
     <h2>How your IQ was calculated</h2>
     <p class="muted">
       You answered {{ attempt.percentage }}% of the questions correctly. That result was compared
-      with the typical score for the {{ age_group_label }} age group and converted to the standard IQ
+      with the typical score for adults and converted to the standard IQ
       scale, where 100 is average and about two-thirds of people score between 85 and 115.
     </p>
   </div>
@@ -52,9 +52,10 @@
     </ol>
   </div>
 
+  {% if attempt.result_emailed %}<p class="muted">A copy of this result was emailed to {{ attempt.email }}.</p>{% endif %}
   <div class="actions-row">
-    <a class="btn btn-ghost" href="{% url 'dashboard' %}">Back to dashboard</a>
-    <a class="btn" href="{% url 'test_intro' %}">Try again</a>
+    <a class="btn btn-ghost" href="{% url 'home' %}">Back to home</a>
+    <a class="btn" href="{% url 'pay' %}">Take another test</a>
   </div>
 </div>
 {% include "ads/_unit.html" %}

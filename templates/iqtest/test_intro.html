@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Before you start{% endblock %}
+{% block adsense %}{% endblock %}
 {% block content %}
 <div class="narrow">
   <div class="card">
-    <h1>Ready for the test?</h1>
-    {% if tests_left is not None %}<p class="muted"><strong>{{ tests_left }}</strong> test{{ tests_left|pluralize }} left. Starting a test uses one. <a href="{% url 'pricing' %}">Buy more</a></p>{% endif %}
-    <p class="muted">These are hard puzzles meant for adults. Your score is compared with typical adult results.</p>
+    <h1>Payment received. Ready for the test?</h1>
+    <p class="muted">These are hard puzzles meant for adults. Your score and a review of every answer are emailed to <strong>{{ order.email }}</strong>.</p>
 
     <form method="post">
       {% csrf_token %}
@@ -14,9 +14,10 @@
 
     <h3>Rules</h3>
     <ul class="rules">
-      <li>{{ question_count }} questions, {{ time_limit }} minutes. It submits automatically when time runs out.</li>
+      <li>{{ question_count }} questions, {{ time_limit }} minutes. The timer starts when you press Start, and the test submits automatically when time runs out.</li>
       <li>Unanswered questions count as wrong.</li>
       <li>Work alone, without a calculator or search.</li>
+      <li>This link is for one test. If your browser closes, open the link from your email to carry on.</li>
     </ul>
   </div>
 </div>
