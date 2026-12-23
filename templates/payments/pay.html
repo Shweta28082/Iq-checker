@@ -28,6 +28,13 @@
         Payments for {% if region == "IN" %}India{% else %}your country{% endif %} are not open yet. Please check back soon{% if support_email %} or write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.
       </div>
     {% endif %}
+    {% if region == "IN" and price_inr == 99 %}
+      <hr>
+      <p class="muted small">Or pay &#8377;{{ price_inr }} with the button below. Use the same email address you want the test link sent to.</p>
+      <form>
+        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UALFu4uA330fj3" async></script>
+      </form>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

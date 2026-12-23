@@ -154,14 +154,44 @@ def webhook(request):
     try:
         event = json.loads(request.body)
         entity = event["payload"]["payment"]["entity"]
-        order_id, payment_id, amount = entity["order_id"], entity["id"], entity["amount"]
+        payment_id, amount = entity["id"], entity["amount"]
+        order_id = entity.get("order_id") or payment_id
     except (ValueError, KeyError, TypeError):
         return HttpResponse("ignored")  # an event type we don't use
     if event.get("event") not in ("payment.captured", "order.paid"):
         return HttpResponse("ignored")
     order = TestOrder.objects.filter(provider=TestOrder.RAZORPAY, provider_order_id=order_id).first()
+    if order is None:
+        order = _order_from_payment_button(entity, order_id, amount)
     if order is None or order.amount_minor != amount:
         logger.warning("Webhook for unknown order or wrong amount: %r", order_id)
         return HttpResponse("ignored")
     orders.mark_paid(order.pk, payment_id)
     return HttpResponse("ok")
+
+
+def _order_from_payment_button(entity, order_id, amount):
+    """
+    A payment made with the hosted Razorpay payment button has no order of ours. If it is a captured
+    INR payment for exactly the test price and carries the buyer's email, create the paid order for
+    it here so the test link is emailed like any other payment.
+    """
+    email = (entity.get("email") or "").strip()
+    if (
+        entity.get("currency") != "INR"
+        or amount != settings.PRICE_INR * 100
+        or "@" not in email
+        or entity.get("status") not in (None, "captured")
+    ):
+        return None
+    order, _ = TestOrder.objects.get_or_create(
+        provider=TestOrder.RAZORPAY,
+        provider_order_id=order_id,
+        defaults={
+            "email": email,
+            "phone": (entity.get("contact") or "").strip()[:20],
+            "currency": "INR",
+            "amount_minor": amount,
+        },
+    )
+    return order

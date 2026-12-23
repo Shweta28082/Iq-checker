@@ -265,6 +265,31 @@ class WebhookTests(MailMixin, TestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, TestOrder.CREATED)
 
+    def button_hook(self, **entity):
+        data = {"id": "pay_btn1", "order_id": "order_btn1", "amount": 9900, "currency": "INR",
+                "status": "captured", "email": "buyer@example.com", "contact": "+919800000000"}
+        data.update(entity)
+        body = json.dumps({"event": "payment.captured", "payload": {"payment": {"entity": data}}}).encode()
+        signature = hmac.new(WEBHOOK.encode(), body, hashlib.sha256).hexdigest()
+        return self.client.post(
+            reverse("razorpay_webhook"), data=body, content_type="application/json", HTTP_X_RAZORPAY_SIGNATURE=signature
+        )
+
+    def test_payment_button_payment_creates_paid_order_and_emails_once(self):
+        self.assertEqual(self.button_hook().status_code, 200)
+        self.button_hook()
+        order = TestOrder.objects.get(provider_order_id="order_btn1")
+        self.assertEqual(order.status, TestOrder.PAID)
+        self.assertEqual(order.email, "buyer@example.com")
+        self.assertEqual(self.mail.call_count, 1)
+
+    def test_payment_button_payment_with_wrong_amount_or_no_email_is_ignored(self):
+        self.button_hook(amount=17900)
+        self.button_hook(email="")
+        self.button_hook(currency="USD")
+        self.assertEqual(TestOrder.objects.count(), 0)
+        self.assertEqual(self.mail.call_count, 0)
+
 
 CAPTURE_OK = {
     "status": "COMPLETED",
