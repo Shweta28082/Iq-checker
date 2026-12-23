@@ -51,7 +51,9 @@ class PriceAndCountryTests(TestCase):
     def test_prices(self):
         inr, usd = orders.price_for("IN"), orders.price_for("INTL")
         self.assertEqual((inr["provider"], inr["currency"], inr["amount_minor"], inr["display"]), ("razorpay", "INR", 9900, "\u20b999"))
-        self.assertEqual((usd["provider"], usd["currency"], usd["amount_minor"], usd["display"]), ("paypal", "USD", 299, "$2.99"))
+        self.assertEqual((usd["provider"], usd["currency"], usd["amount_minor"], usd["display"]), ("razorpay", "USD", 299, "$2.99"))
+        with override_settings(INTERNATIONAL_PROVIDER="paypal"):
+            self.assertEqual(orders.price_for("INTL")["provider"], "paypal")
 
     def test_client_ip_is_the_first_forwarded_address(self):
         request = RequestFactory().get("/", HTTP_X_FORWARDED_FOR="8.8.8.8, 10.0.0.1", REMOTE_ADDR="127.0.0.1")
@@ -134,7 +136,7 @@ class PayPageTests(MailMixin, TestCase):
         self.assertContains(r, "couldn&#x27;t start the payment")
         self.assertEqual(TestOrder.objects.count(), 0)
 
-    @override_settings(FORCE_COUNTRY="US", **PAYPAL_ON)
+    @override_settings(FORCE_COUNTRY="US", INTERNATIONAL_PROVIDER="paypal", **PAYPAL_ON)
     def test_outside_india_pays_in_dollars_with_paypal(self):
         self.assertContains(self.client.get(reverse("pay")), "$2.99")
         r = self.post()
@@ -143,7 +145,19 @@ class PayPageTests(MailMixin, TestCase):
         order = TestOrder.objects.get()
         self.assertEqual((order.provider, order.currency, order.amount_minor), ("paypal", "USD", 299))
 
-    @override_settings(FORCE_COUNTRY="US")
+    def test_outside_india_pays_in_dollars_with_razorpay_by_default(self):
+        with override_settings(FORCE_COUNTRY="US"):
+            self.assertContains(self.client.get(reverse("pay")), "$2.99")
+            with mock.patch("payments.views.razorpay.create_order", return_value={"id": "order_usd"}) as create:
+                r = self.post()
+        self.assertContains(r, "order_usd")
+        self.assertEqual(create.call_args.args[0], 299)
+        self.assertEqual(create.call_args.kwargs["currency"], "USD")
+        order = TestOrder.objects.get()
+        self.assertEqual((order.provider, order.currency, order.amount_minor), ("razorpay", "USD", 299))
+        self.assertEqual(r.context["options"]["currency"], "USD")
+
+    @override_settings(FORCE_COUNTRY="US", INTERNATIONAL_PROVIDER="paypal")
     def test_outside_india_is_closed_until_paypal_is_set_up(self):
         self.assertContains(self.client.get(reverse("pay")), "not open yet")
         self.post()
@@ -307,7 +321,7 @@ def capture_with(value="2.99", currency="USD", status="COMPLETED"):
     return data
 
 
-@override_settings(FORCE_COUNTRY="US", SITE_URL="https://example.test", **PAYPAL_ON)
+@override_settings(FORCE_COUNTRY="US", INTERNATIONAL_PROVIDER="paypal", SITE_URL="https://example.test", **PAYPAL_ON)
 class PayPalTests(MailMixin, TestCase):
     def setUp(self):
         super().setUp()

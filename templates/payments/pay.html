@@ -20,7 +20,7 @@
         <button type="submit" class="btn btn-large btn-block">Continue to pay {{ price.display }}</button>
       </form>
       <p class="muted small">
-        The price depends on your country: &#8377;{{ price_inr }} in India (UPI, cards, netbanking), ${{ price_usd }} elsewhere (PayPal).
+        The price depends on your country: &#8377;{{ price_inr }} in India (UPI, cards, netbanking), ${{ price_usd }} elsewhere (international cards).
         By paying you agree to the <a href="{% url 'terms' %}">terms</a> and <a href="{% url 'privacy' %}">privacy policy</a>.
       </p>
     {% else %}

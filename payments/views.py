@@ -33,7 +33,10 @@ def pay(request):
             )
         try:
             created = razorpay.create_order(
-                order.amount_minor, receipt=str(order.token), notes={"token": str(order.token)}
+                order.amount_minor,
+                receipt=str(order.token),
+                notes={"token": str(order.token)},
+                currency=order.currency,
             )
         except razorpay.RazorpayError:
             logger.exception("Could not create Razorpay order")

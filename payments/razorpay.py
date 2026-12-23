@@ -21,11 +21,11 @@ class RazorpayError(Exception):
     pass
 
 
-def create_order(amount_paise, receipt, notes=None):
-    """Create an order on Razorpay and return its JSON (contains the order 'id')."""
+def create_order(amount_minor, receipt, notes=None, currency="INR"):
+    """Create an order on Razorpay (amount in paise or cents) and return its JSON (contains the order 'id')."""
     token = base64.b64encode(f"{settings.RAZORPAY_KEY_ID}:{settings.RAZORPAY_KEY_SECRET}".encode()).decode()
     body = json.dumps(
-        {"amount": int(amount_paise), "currency": "INR", "receipt": receipt[:40], "notes": notes or {}}
+        {"amount": int(amount_minor), "currency": currency, "receipt": receipt[:40], "notes": notes or {}}
     ).encode()
     req = urllib.request.Request(
         API_URL,

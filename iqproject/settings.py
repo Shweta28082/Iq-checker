@@ -202,6 +202,8 @@ API_CHECKOUT_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
 # never taken from the browser.
 PRICE_INR = int(os.environ.get("PRICE_INR", "99"))
 PRICE_USD = os.environ.get("PRICE_USD", "2.99").strip()
+# Who takes the dollar payment outside India: "razorpay" (International Payments on your Razorpay account) or "paypal".
+INTERNATIONAL_PROVIDER = os.environ.get("INTERNATIONAL_PROVIDER", "razorpay").strip().lower()
 
 # ---------------------------------------------------------------- PayPal (visitors outside India)
 # Create an app at https://developer.paypal.com -> Apps & Credentials, and copy its Client ID and Secret.

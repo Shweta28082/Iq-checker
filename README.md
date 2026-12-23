@@ -7,7 +7,7 @@ takes the test, and gets the score and every answer by email.
 1. **Home** (`/iqcheck/`): the price is shown for the visitor's country, worked out from their IP address.
 2. **Pay** (`/iqcheck/pay/`): the visitor enters an email and a phone number, then pays.
    - **India:** 99 rupees through Razorpay (UPI, cards, netbanking).
-   - **Everywhere else:** 2.99 US dollars through PayPal.
+   - **Everywhere else:** 2.99 US dollars through Razorpay International Payments (set `INTERNATIONAL_PROVIDER=paypal` to use PayPal instead).
    There is no free test, no login and no packs. Every test is paid.
 3. **Test link:** once the payment is confirmed the site emails a private link (`/iqcheck/t/<token>/`).
    The visitor can also start straight away. The link works for one test and can be reopened if the browser closes.
@@ -51,6 +51,7 @@ payment, set the Razorpay test keys, or set `FORCE_COUNTRY=US` plus the PayPal s
 |---|---|
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys. Without them nobody in India can pay. |
 | `RAZORPAY_WEBHOOK_SECRET` | Secret of the Razorpay webhook (see below). |
+| `INTERNATIONAL_PROVIDER` | `razorpay` (default) or `paypal`. Who takes the dollar payment outside India. |
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | PayPal app credentials. Without them nobody outside India can pay. |
 | `PAYPAL_MODE` | `live` (default) or `sandbox` for testing. |
 | `PRICE_INR`, `PRICE_USD` | Prices. Defaults `99` and `2.99`. |

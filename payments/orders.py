@@ -25,7 +25,7 @@ def price_for(region):
         }
     usd = Decimal(str(settings.PRICE_USD))
     return {
-        "provider": TestOrder.PAYPAL,
+        "provider": TestOrder.PAYPAL if settings.INTERNATIONAL_PROVIDER == "paypal" else TestOrder.RAZORPAY,
         "currency": "USD",
         "amount_minor": int(usd * 100),
         "display": f"${usd:.2f}",
