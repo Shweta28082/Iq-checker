@@ -343,3 +343,19 @@ select.input { appearance: none; cursor: pointer; padding-right: 2.4rem;
 .prose h2 { margin-top: 1.6rem; }
 .prose li { margin-bottom: .6rem; }
 .small { font-size: .85rem; }
+
+/* Pay page (India): one card, our own pay button in front of Razorpay's */
+.paycard { width: 100%; max-width: 520px; }
+.paycard h1 { margin: 0 0 1rem; }
+.paycard .eyebrow { margin: 0 0 .25rem; color: var(--link); font-weight: 700; }
+.paycard-price { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.2rem; margin-bottom: 1.1rem; background: var(--sun-soft); border: var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-sm); }
+.paycard-amount { font-family: "Fredoka", sans-serif; font-size: 3rem; font-weight: 700; line-height: 1; color: var(--ink); }
+.paycard-note { color: var(--muted); font-weight: 500; }
+.paycard-list { list-style: none; margin: 0 0 .4rem; padding: 0; display: grid; gap: .55rem; }
+.paycard-list li { position: relative; padding-left: 1.9rem; font-weight: 500; }
+.paycard-list li::before { content: "\2713"; position: absolute; left: 0; top: .05rem; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: var(--ink); background: var(--teal-soft); border: 2px solid var(--line); border-radius: 50%; }
+.paycard-cta { font-size: 1.25rem; padding: 1rem 1.7rem; margin-top: 1.3rem; }
+.paycard-methods { margin: .8rem 0 0; text-align: center; color: var(--muted); font-size: .92rem; }
+.paycard-native { margin-top: 1rem; display: flex; justify-content: center; }
+.paycard-native.is-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+.paycard-fine { margin: 1.1rem 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }

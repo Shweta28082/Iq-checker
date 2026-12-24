@@ -287,6 +287,8 @@ class WebhookTests(MailMixin, TestCase):
         self.assertContains(r, "pl_UALFu4uA330fj3")
         self.assertContains(r, "\u20b999")
         self.assertContains(r, "email and phone number")
+        self.assertContains(r, "Pay \u20b999 securely")
+        self.assertContains(r, "12 hard questions")
         self.assertNotContains(r, "Continue to pay")
 
     def test_button_payment_settles_the_order_started_on_the_pay_page(self):

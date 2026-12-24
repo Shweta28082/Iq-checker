@@ -6,17 +6,7 @@
   <div class="card auth-card">
     <h1>Take the IQ test</h1>
     <p class="muted">One test: <strong>{{ price.display }}</strong>. We email your test link, and your score and answers when you finish.</p>
-    {% if button_mode %}
-      <p class="pack-price">{{ price.display }}</p>
-      <p class="muted">Pay once, no subscription. The payment window asks for your <strong>email and phone number</strong>. Use the email where you want your test link.</p>
-      <form>
-        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UALFu4uA330fj3" async></script>
-      </form>
-      <p class="muted small">
-        After you pay we email your test link. If it does not arrive in a few minutes, check your spam folder{% if support_email %} or write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.
-        By paying you agree to the <a href="{% url 'terms' %}">terms</a> and <a href="{% url 'privacy' %}">privacy policy</a>.
-      </p>
-    {% elif ready %}
+    {% if ready %}
       <form method="post" novalidate>
         {% csrf_token %}
         {% for field in form %}

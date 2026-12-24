@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Pay for your test{% endblock %}
+{% block adsense %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card paycard">
+    <p class="eyebrow">One test</p>
+    <h1>Take the IQ test</h1>
+
+    <div class="paycard-price">
+      <span class="paycard-amount">{{ price.display }}</span>
+      <span class="paycard-note">Pay once. No subscription, no account.</span>
+    </div>
+
+    <ul class="paycard-list">
+      <li>{{ question_count }} hard questions, {{ time_limit }} minutes</li>
+      <li>Your IQ score and category, sent to your email</li>
+      <li>Full answer review so you can see what you missed</li>
+      <li>A private test link, sent right after you pay</li>
+    </ul>
+
+    <button type="button" class="btn btn-large btn-block paycard-cta" id="payNow">Pay {{ price.display }} securely</button>
+    <p class="paycard-methods">UPI &middot; Cards &middot; Netbanking &middot; Wallets &mdash; secured by Razorpay</p>
+
+    <div class="paycard-native" id="rzpNative">
+      <form id="rzpForm">
+        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UALFu4uA330fj3" async></script>
+      </form>
+    </div>
+
+    <p class="paycard-fine">
+      The payment window asks for your <strong>email and phone number</strong>. Use the email where you want your test link.
+      If the link does not arrive in a few minutes, check your spam folder{% if support_email %} or write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.
+      By paying you agree to the <a href="{% url 'terms' %}">terms</a> and <a href="{% url 'privacy' %}">privacy policy</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    // Razorpay's own button loads a moment after the page. Our button clicks it, and Razorpay's
+    // plain button is only hidden once we have found it, so there is always a working way to pay.
+    var wrap = document.getElementById("rzpNative");
+    var cta = document.getElementById("payNow");
+    function nativeButton() {
+      return wrap.querySelector("button, input[type=submit], [role=button]");
+    }
+    function check() {
+      if (nativeButton()) { wrap.classList.add("is-hidden"); return true; }
+      return false;
+    }
+    var tries = 0;
+    var timer = setInterval(function () { if (check() || ++tries > 60) clearInterval(timer); }, 250);
+    cta.addEventListener("click", function () {
+      var btn = nativeButton();
+      if (btn) { btn.click(); return; }
+      cta.textContent = "Loading payment\u2026 tap again in a moment";
+      setTimeout(function () { cta.textContent = "Pay {{ price.display|escapejs }} securely"; }, 2500);
+    });
+  })();
+</script>
+{% endblock %}
