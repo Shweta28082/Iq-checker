@@ -23,7 +23,11 @@ def pay(request):
     ready = orders.provider_ready(price["provider"])
     form = PayForm(request.POST or None)
     if region == "IN" and settings.INDIA_PAYMENT == "button":
-        return render(request, "payments/pay.html", {"price": price, "button_mode": True, "region": region})
+        context = {"price": price, "button_mode": True, "region": region, "form": form}
+        if request.method == "POST" and form.is_valid():
+            # Remember who is paying; the webhook matches the button payment to this order by email.
+            context["button_order"] = orders.create_order(form.cleaned_data["email"], form.cleaned_data["phone"], price)
+        return render(request, "payments/pay.html", context)
 
     if request.method == "POST" and ready and form.is_valid():
         order = orders.create_order(form.cleaned_data["email"], form.cleaned_data["phone"], price)
@@ -167,7 +171,7 @@ def webhook(request):
         return HttpResponse("ignored")
     order = TestOrder.objects.filter(provider=TestOrder.RAZORPAY, provider_order_id=order_id).first()
     if order is None:
-        order = _order_from_payment_button(entity, order_id, amount)
+        order = _order_for_button_payment(entity, order_id, amount)
     if order is None or order.amount_minor != amount:
         logger.warning("Webhook for unknown order or wrong amount: %r", order_id)
         return HttpResponse("ignored")
@@ -175,11 +179,11 @@ def webhook(request):
     return HttpResponse("ok")
 
 
-def _order_from_payment_button(entity, order_id, amount):
+def _order_for_button_payment(entity, order_id, amount):
     """
-    A payment made with the hosted Razorpay payment button has no order of ours. If it is a captured
-    INR payment for exactly the test price and carries the buyer's email, create the paid order for
-    it here so the test link is emailed like any other payment.
+    A payment made with the hosted Razorpay payment button has no order id of ours. If it is a captured
+    INR payment for exactly the test price and carries the buyer's email, settle the order this buyer
+    started on our pay page (same email), or else create a paid order from the payment itself.
     """
     email = (entity.get("email") or "").strip()
     if (
@@ -189,6 +193,22 @@ def _order_from_payment_button(entity, order_id, amount):
         or entity.get("status") not in (None, "captured")
     ):
         return None
+    pending = (
+        TestOrder.objects.filter(
+            provider=TestOrder.RAZORPAY,
+            status=TestOrder.CREATED,
+            email__iexact=email,
+            amount_minor=amount,
+            currency="INR",
+            provider_order_id__isnull=True,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    if pending is not None:
+        pending.provider_order_id = order_id
+        pending.save(update_fields=["provider_order_id"])
+        return pending
     order, _ = TestOrder.objects.get_or_create(
         provider=TestOrder.RAZORPAY,
         provider_order_id=order_id,

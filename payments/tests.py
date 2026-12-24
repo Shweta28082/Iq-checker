@@ -281,11 +281,35 @@ class WebhookTests(MailMixin, TestCase):
         self.assertEqual(order.status, TestOrder.CREATED)
 
     @override_settings(INDIA_PAYMENT="button")
-    def test_india_pay_page_shows_only_the_payment_button(self):
+    def test_india_button_flow_asks_for_email_and_phone_before_showing_the_button(self):
         r = self.client.get(reverse("pay"))
+        self.assertContains(r, "Continue to pay")
+        self.assertNotContains(r, "payment-button.js")
+        r = self.client.post(reverse("pay"), {"email": "Asha@Example.com", "phone": "+919876543210"})
         self.assertContains(r, "payment-button.js")
         self.assertContains(r, "pl_UALFu4uA330fj3")
-        self.assertNotContains(r, "Continue to pay")
+        self.assertContains(r, "asha@example.com")
+        order = TestOrder.objects.get()
+        self.assertEqual((order.provider, order.currency, order.amount_minor, order.status), ("razorpay", "INR", 9900, TestOrder.CREATED))
+        self.assertIsNone(order.provider_order_id)
+
+    @override_settings(INDIA_PAYMENT="button")
+    def test_bad_details_do_not_show_the_button(self):
+        r = self.client.post(reverse("pay"), {"email": "nope", "phone": "abc"})
+        self.assertNotContains(r, "payment-button.js")
+        self.assertEqual(TestOrder.objects.count(), 0)
+
+    def test_button_payment_settles_the_order_started_on_the_pay_page(self):
+        order = TestOrder.objects.create(
+            email="buyer@example.com", phone="+919800000000", provider="razorpay", currency="INR", amount_minor=9900
+        )
+        self.button_hook(email="Buyer@Example.com")
+        self.button_hook(email="Buyer@Example.com")
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.provider_order_id), (TestOrder.PAID, "order_btn1"))
+        self.assertEqual(order.phone, "+919800000000")
+        self.assertEqual(TestOrder.objects.count(), 1)
+        self.assertEqual(self.mail.call_count, 1)
 
     def button_hook(self, **entity):
         data = {"id": "pay_btn1", "order_id": "order_btn1", "amount": 9900, "currency": "INR",
