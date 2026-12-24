@@ -6,28 +6,14 @@
   <div class="card auth-card">
     <h1>Take the IQ test</h1>
     <p class="muted">One test: <strong>{{ price.display }}</strong>. We email your test link, and your score and answers when you finish.</p>
-    {% if button_mode and button_order %}
-      <div class="alert alert-info">Step 2 of 2. In the payment window, enter <strong>{{ button_order.email }}</strong> as your email, so we can send your test link there.</div>
+    {% if button_mode %}
+      <p class="pack-price">{{ price.display }}</p>
+      <p class="muted">Pay once, no subscription. The payment window asks for your <strong>email and phone number</strong>. Use the email where you want your test link.</p>
       <form>
         <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UALFu4uA330fj3" async></script>
       </form>
       <p class="muted small">
-        After you pay we email the test link. If it does not arrive in a few minutes, check your spam folder{% if support_email %} or write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.
-      </p>
-    {% elif button_mode %}
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% for field in form %}
-          <div class="field{% if field.errors %} has-error{% endif %}">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-            {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
-          </div>
-        {% endfor %}
-        <button type="submit" class="btn btn-large btn-block">Continue to pay {{ price.display }}</button>
-      </form>
-      <p class="muted small">
+        After you pay we email your test link. If it does not arrive in a few minutes, check your spam folder{% if support_email %} or write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.
         By paying you agree to the <a href="{% url 'terms' %}">terms</a> and <a href="{% url 'privacy' %}">privacy policy</a>.
       </p>
     {% elif ready %}
