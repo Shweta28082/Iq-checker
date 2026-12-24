@@ -202,6 +202,9 @@ API_CHECKOUT_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
 # never taken from the browser.
 PRICE_INR = int(os.environ.get("PRICE_INR", "99"))
 PRICE_USD = os.environ.get("PRICE_USD", "2.99").strip()
+# How people in India pay: "button" (the hosted Razorpay payment button; the webhook emails the test link) or
+# "checkout" (our own form + Razorpay API checkout).
+INDIA_PAYMENT = os.environ.get("INDIA_PAYMENT", "button").strip().lower()
 # Who takes the dollar payment outside India: "razorpay" (International Payments on your Razorpay account) or "paypal".
 INTERNATIONAL_PROVIDER = os.environ.get("INTERNATIONAL_PROVIDER", "razorpay").strip().lower()
 

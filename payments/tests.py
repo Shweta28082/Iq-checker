@@ -17,6 +17,7 @@ ON = dict(
     RAZORPAY_WEBHOOK_SECRET=WEBHOOK,
     API_CHECKOUT_ENABLED=True,
     FORCE_COUNTRY="IN",
+    INDIA_PAYMENT="checkout",
     SITE_URL="https://example.test",
 )
 PAYPAL_ON = dict(PAYPAL_CLIENT_ID="pp_client", PAYPAL_CLIENT_SECRET="pp_secret", PAYPAL_ENABLED=True)
@@ -278,6 +279,13 @@ class WebhookTests(MailMixin, TestCase):
         self.hook(order_id="order_unknown")
         order.refresh_from_db()
         self.assertEqual(order.status, TestOrder.CREATED)
+
+    @override_settings(INDIA_PAYMENT="button")
+    def test_india_pay_page_shows_only_the_payment_button(self):
+        r = self.client.get(reverse("pay"))
+        self.assertContains(r, "payment-button.js")
+        self.assertContains(r, "pl_UALFu4uA330fj3")
+        self.assertNotContains(r, "Continue to pay")
 
     def button_hook(self, **entity):
         data = {"id": "pay_btn1", "order_id": "order_btn1", "amount": 9900, "currency": "INR",

@@ -51,6 +51,7 @@ payment, set the Razorpay test keys, or set `FORCE_COUNTRY=US` plus the PayPal s
 |---|---|
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys. Without them nobody in India can pay. |
 | `RAZORPAY_WEBHOOK_SECRET` | Secret of the Razorpay webhook (see below). |
+| `INDIA_PAYMENT` | `button` (default: the hosted Razorpay payment button, test link sent by the webhook) or `checkout` (our own form and Razorpay API checkout). |
 | `INTERNATIONAL_PROVIDER` | `razorpay` (default) or `paypal`. Who takes the dollar payment outside India. |
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | PayPal app credentials. Without them nobody outside India can pay. |
 | `PAYPAL_MODE` | `live` (default) or `sandbox` for testing. |

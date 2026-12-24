@@ -22,6 +22,8 @@ def pay(request):
     price = orders.price_for(region)
     ready = orders.provider_ready(price["provider"])
     form = PayForm(request.POST or None)
+    if region == "IN" and settings.INDIA_PAYMENT == "button":
+        return render(request, "payments/pay.html", {"price": price, "button_mode": True, "region": region})
 
     if request.method == "POST" and ready and form.is_valid():
         order = orders.create_order(form.cleaned_data["email"], form.cleaned_data["phone"], price)
