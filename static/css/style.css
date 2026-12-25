@@ -354,8 +354,8 @@ select.input { appearance: none; cursor: pointer; padding-right: 2.4rem;
 .paycard-list { list-style: none; margin: 0 0 .4rem; padding: 0; display: grid; gap: .55rem; }
 .paycard-list li { position: relative; padding-left: 1.9rem; font-weight: 500; }
 .paycard-list li::before { content: "\2713"; position: absolute; left: 0; top: .05rem; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: var(--ink); background: var(--teal-soft); border: 2px solid var(--line); border-radius: 50%; }
-.paycard-cta { font-size: 1.25rem; padding: 1rem 1.7rem; margin-top: 1.3rem; }
-.paycard-methods { margin: .8rem 0 0; text-align: center; color: var(--muted); font-size: .92rem; }
-.paycard-native { margin-top: 1rem; display: flex; justify-content: center; }
-.paycard-native.is-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+.paycard-methods { margin: .9rem 0 0; text-align: center; color: var(--muted); font-size: .92rem; }
+/* Razorpay's button is drawn inside its own frame, so it is only centred and enlarged, not restyled */
+.paycard-native { margin-top: 1.4rem; display: flex; justify-content: center; }
+.paycard-native form { transform: scale(1.25); transform-origin: center top; margin-bottom: .6rem; }
 .paycard-fine { margin: 1.1rem 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }

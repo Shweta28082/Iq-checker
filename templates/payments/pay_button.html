@@ -19,14 +19,12 @@
       <li>A private test link, sent right after you pay</li>
     </ul>
 
-    <button type="button" class="btn btn-large btn-block paycard-cta" id="payNow">Pay {{ price.display }} securely</button>
-    <p class="paycard-methods">UPI &middot; Cards &middot; Netbanking &middot; Wallets &mdash; secured by Razorpay</p>
-
-    <div class="paycard-native" id="rzpNative">
-      <form id="rzpForm">
-        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UALFu4uA330fj3" async></script>
+    <div class="paycard-native">
+      <form>
+        <script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UALFu4uA330fj3" data-button_text="Pay {{ price.display }}" data-button_theme="rzp-dark-standard" async></script>
       </form>
     </div>
+    <p class="paycard-methods">UPI &middot; Cards &middot; Netbanking &middot; Wallets &mdash; secured by Razorpay</p>
 
     <p class="paycard-fine">
       The payment window asks for your <strong>email and phone number</strong>. Use the email where you want your test link.
@@ -35,30 +33,4 @@
     </p>
   </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-  (function () {
-    // Razorpay's own button loads a moment after the page. Our button clicks it, and Razorpay's
-    // plain button is only hidden once we have found it, so there is always a working way to pay.
-    var wrap = document.getElementById("rzpNative");
-    var cta = document.getElementById("payNow");
-    function nativeButton() {
-      return wrap.querySelector("button, input[type=submit], [role=button]");
-    }
-    function check() {
-      if (nativeButton()) { wrap.classList.add("is-hidden"); return true; }
-      return false;
-    }
-    var tries = 0;
-    var timer = setInterval(function () { if (check() || ++tries > 60) clearInterval(timer); }, 250);
-    cta.addEventListener("click", function () {
-      var btn = nativeButton();
-      if (btn) { btn.click(); return; }
-      cta.textContent = "Loading payment\u2026 tap again in a moment";
-      setTimeout(function () { cta.textContent = "Pay {{ price.display|escapejs }} securely"; }, 2500);
-    });
-  })();
-</script>
 {% endblock %}
